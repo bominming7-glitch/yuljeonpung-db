@@ -44,10 +44,10 @@
 #yj-app #yj-notice div{margin-top:4px;padding-left:10px;border-left:2px solid var(--red)}
 #yj-app .yj-modal{position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:48px 28px 28px}
 #yj-app .yj-modal[hidden]{display:none}
-#yj-app .yj-back{position:absolute;inset:0;background:rgba(255,255,255,.92);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#yj-app .yj-back{position:absolute;inset:0;background:#fff;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 #yj-app .yj-sheet{position:relative;display:flex;width:min(1120px,100%);height:min(720px,100%);background:#fff;border:1px solid var(--ink);box-shadow:0 18px 50px rgba(0,0,0,.16);will-change:transform}
 #yj-app .yj-left{flex:1 1 62%;min-width:0;display:flex;flex-direction:column;border-right:1px solid var(--ink)}
-#yj-app .yj-stage{position:relative;flex:1;min-height:0;overflow:hidden;background:#f4f4f4;touch-action:none;cursor:grab}
+#yj-app .yj-stage{position:relative;flex:1;min-height:0;overflow:hidden;background:#fff;touch-action:none;cursor:grab}
 #yj-app .yj-stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;will-change:transform;user-select:none;-webkit-user-drag:none;pointer-events:none}
 #yj-app .yj-empty{position:absolute;inset:18px;border:1px dashed #999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#777;font-size:15px;text-align:center;padding:20px}
 #yj-app .yj-empty small{font-size:12px;color:#999}
@@ -290,7 +290,7 @@ function proj(lat,lng){return[(lng-W0)*COS*P,(N0-lat)*P]}
 
 /* ================= 지도 DOM ================= */
 var vp=$('yj-viewport'),world=$('yj-world'),svg=$('yj-svg'),nodesEl=$('yj-nodes');
-var vx=new Spring(0,110,17),vy=new Spring(0,110,17),vs=new Spring(1,130,18);
+var vx=new Spring(0,110,21),vy=new Spring(0,110,21),vs=new Spring(1,130,23);
 function applyView(){world.style.transform='translate3d('+vx.v+'px,'+vy.v+'px,0) scale('+vs.v+')';nodesEl.style.setProperty('--inv',1/vs.v)}
 vx.fn=vy.fn=vs.fn=applyView;
 function seeded(n){var x=Math.sin(n*127.1)*43758.5453;return x-Math.floor(x)}
@@ -433,7 +433,7 @@ function endPtr(e){
  if(drag.moved){
   var h=drag.hist,a=h[0],b=h[h.length-1],dt=Math.max(16,b.t-a.t);
   var vxp=(b.x-a.x)/dt*1000,vyp=(b.y-a.y)/dt*1000;
-  vx.to(vx.v+clamp(vxp*.22,-420,420));vy.to(vy.v+clamp(vyp*.22,-420,420));
+  /* 관성 없음 */
  }else if(drag.node){
   var b2=byNo[drag.node.dataset.no];if(b2)openModal(b2,drag.node.querySelector('.yj-pop').getBoundingClientRect());
  }
@@ -472,6 +472,7 @@ function buildFilters(){
 }
 function applyFilter(){
  B.forEach(function(b){b.el.classList.toggle('off',!!areaFilter&&areaOf(b)!==areaFilter)});
+ B.forEach(function(b){b.lines.forEach(function(l){var hide=!!areaFilter&&(areaOf(l.a)!==areaFilter||areaOf(l.b)!==areaFilter);l.el.style.display=hide?'none':''})});
  var vis=B.filter(function(b){return !areaFilter||areaOf(b)===areaFilter});
  fit(vis);
 }

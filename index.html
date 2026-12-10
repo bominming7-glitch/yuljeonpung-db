@@ -1,0 +1,570 @@
+<div id="yj-app">
+<style>
+#yj-app{--ink:#111;--gray:#8b8b8b;--line:#e4e4e4;--red:#c8372d;position:relative;width:100%;height:100vh;min-height:640px;background:#fff;color:var(--ink);overflow:hidden;font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;-webkit-font-smoothing:antialiased;box-sizing:border-box}
+#yj-app *{box-sizing:border-box}
+#yj-app button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+#yj-app .yj-head{position:absolute;left:28px;top:22px;z-index:5;pointer-events:none}
+#yj-app .yj-head h1{margin:0;font-size:26px;font-weight:800;letter-spacing:-.03em}
+#yj-app .yj-head p{margin:6px 0 0;font-size:12px;color:var(--gray)}
+#yj-app .yj-filters{position:absolute;right:28px;top:24px;z-index:5;display:flex;gap:6px}
+#yj-app .yj-chip{border:1px solid var(--ink);border-radius:99px;padding:5px 13px;font-size:12px;background:#fff;transition:background .2s,color .2s}
+#yj-app .yj-chip.on{background:var(--ink);color:#fff}
+#yj-app #yj-viewport{position:absolute;inset:0;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+#yj-app #yj-viewport.drag{cursor:grabbing}
+#yj-app #yj-world{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+#yj-app #yj-svg{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible;pointer-events:none}
+#yj-app #yj-nodes{position:absolute;left:0;top:0;--inv:1}
+#yj-app .yj-node{position:absolute;left:0;top:0;width:0;height:0;z-index:2}
+#yj-app .yj-node.hot{z-index:50}
+#yj-app .yj-node.off{opacity:0;pointer-events:none}
+#yj-app .yj-node{transition:opacity .35s}
+#yj-app .yj-pop{position:absolute;left:-27px;top:-27px;width:54px;height:54px;display:block;will-change:transform}
+#yj-app .yj-ph{position:absolute;inset:0;background:#eee center/cover no-repeat;border:1px solid var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.18)}
+#yj-app .yj-ph.none{background:#fff;border:1px dashed #9a9a9a;box-shadow:none;display:flex;align-items:center;justify-content:center;text-align:center;font-size:9px;line-height:1.25;color:#888}
+#yj-app .yj-badge{position:absolute;right:-8px;bottom:-8px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--ink);color:#fff;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;z-index:9}
+#yj-app .yj-no{position:absolute;left:-2px;top:-15px;font-size:10px;color:var(--gray);z-index:9;white-space:nowrap}
+#yj-app .yj-tray-label{font-size:12px;fill:#999}
+#yj-app .yj-zoom{position:absolute;right:28px;bottom:28px;z-index:5;display:flex;flex-direction:column;gap:6px}
+#yj-app .yj-zoom button{width:36px;height:36px;border:1px solid var(--ink);border-radius:50%;background:#fff;font-size:18px;line-height:1}
+#yj-app #yj-notice{position:absolute;left:28px;bottom:24px;z-index:5;max-width:min(560px,70vw);font-size:12px;line-height:1.55;color:#555}
+#yj-app #yj-notice div{margin-top:4px;padding-left:10px;border-left:2px solid var(--red)}
+#yj-app .yj-modal{position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:48px 28px 28px}
+#yj-app .yj-modal[hidden]{display:none}
+#yj-app .yj-back{position:absolute;inset:0;background:rgba(255,255,255,.92);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#yj-app .yj-sheet{position:relative;display:flex;width:min(1120px,100%);height:min(720px,100%);background:#fff;border:1px solid var(--ink);box-shadow:0 18px 50px rgba(0,0,0,.16);will-change:transform}
+#yj-app .yj-left{flex:1 1 62%;min-width:0;display:flex;flex-direction:column;border-right:1px solid var(--ink)}
+#yj-app .yj-stage{position:relative;flex:1;min-height:0;overflow:hidden;background:#f4f4f4;touch-action:none;cursor:grab}
+#yj-app .yj-stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;will-change:transform;user-select:none;-webkit-user-drag:none;pointer-events:none}
+#yj-app .yj-empty{position:absolute;inset:18px;border:1px dashed #999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#777;font-size:15px;text-align:center;padding:20px}
+#yj-app .yj-empty small{font-size:12px;color:#999}
+#yj-app .yj-count{position:absolute;left:12px;top:10px;font-size:12px;color:#555;background:rgba(255,255,255,.85);padding:2px 8px;border-radius:99px}
+#yj-app .yj-thumbs{display:flex;gap:6px;padding:8px;border-top:1px solid var(--ink);overflow-x:auto;min-height:0}
+#yj-app .yj-thumbs:empty{display:none}
+#yj-app .yj-thumbs button{flex:0 0 auto;width:64px;height:48px;background:#eee center/cover;border:1px solid #bbb;opacity:.6;transition:opacity .2s}
+#yj-app .yj-thumbs button.on{opacity:1;border-color:var(--ink);outline:1px solid var(--ink)}
+#yj-app .yj-info{flex:0 0 38%;min-width:260px;padding:26px 26px 22px;overflow:auto}
+#yj-app .yj-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+#yj-app .yj-tag{font-size:11px;border:1px solid var(--ink);border-radius:99px;padding:2px 9px}
+#yj-app .yj-info h2{margin:0 0 20px;font-size:24px;line-height:1.25;font-weight:800;letter-spacing:-.03em}
+#yj-app .yj-label{font-size:11px;color:var(--gray);margin:0 0 7px;letter-spacing:.04em}
+#yj-app .yj-score{display:flex;align-items:center;gap:8px;margin-bottom:22px}
+#yj-app .yj-dot{width:22px;height:22px;border-radius:50%;border:1px solid var(--ink);background:linear-gradient(90deg,var(--ink) var(--f,0%),#fff var(--f,0%))}
+#yj-app .yj-score b{font-size:15px;margin-left:4px}
+#yj-app .yj-rec{font-size:15px;line-height:1.7;white-space:pre-wrap;margin:0 0 22px;word-break:keep-all}
+#yj-app .yj-rec.none{color:#aaa}
+#yj-app .yj-rel{display:flex;flex-wrap:wrap;gap:6px}
+#yj-app .yj-rel button{border:1px solid var(--red);color:var(--red);border-radius:99px;padding:2px 10px;font-size:12px}
+#yj-app .yj-x{position:absolute;right:-1px;top:-44px;width:34px;height:34px;border:1px solid var(--ink);border-radius:50%;background:#fff;font-size:18px;line-height:1;z-index:3}
+@media (max-width:760px){
+ #yj-app .yj-head h1{font-size:20px}
+ #yj-app .yj-head,#yj-app .yj-filters{left:16px;right:auto}
+ #yj-app .yj-head{top:14px}
+ #yj-app .yj-filters{top:64px}
+ #yj-app .yj-modal{padding:52px 10px 10px}
+ #yj-app .yj-sheet{flex-direction:column}
+ #yj-app .yj-left{flex:0 0 52%;border-right:0;border-bottom:1px solid var(--ink)}
+ #yj-app .yj-info{flex:1;padding:18px}
+ #yj-app .yj-info h2{font-size:19px;margin-bottom:14px}
+}
+</style>
+
+<header class="yj-head"><h1>율전풍일까?! DB</h1><p id="yj-sub">불러오는 중…</p></header>
+<div class="yj-filters" id="yj-filters"></div>
+<div id="yj-viewport"><div id="yj-world"><svg id="yj-svg"></svg><div id="yj-nodes"></div></div></div>
+<div id="yj-notice"></div>
+<div class="yj-zoom"><button id="yj-zin" aria-label="확대">+</button><button id="yj-zout" aria-label="축소">−</button></div>
+
+<div class="yj-modal" id="yj-modal" hidden>
+ <div class="yj-back" id="yj-back"></div>
+ <div class="yj-sheet" id="yj-sheet">
+  <button class="yj-x" id="yj-close" aria-label="닫기">×</button>
+  <div class="yj-left">
+   <div class="yj-stage" id="yj-stage"><div class="yj-count" id="yj-count"></div></div>
+   <div class="yj-thumbs" id="yj-thumbs"></div>
+  </div>
+  <div class="yj-info" id="yj-info"></div>
+ </div>
+</div>
+
+<script>
+(function(){
+'use strict';
+/* ================= 설정 =================
+ 페이지 위쪽에서 window.YJ_CONFIG = {...} 로 덮어쓸 수 있습니다. */
+var DEFAULTS={
+ sheetId:'1Ae-nw2BbZgTOwb5Q6W1eXRESxNXBew8169BDmqqKWoQ',
+ sheetName:'활동지 DB',
+ kakaoKey:'',          // 카카오 개발자 사이트의 JavaScript 키 (도로명 → 좌표)
+ driveApiKey:'',       // Google Drive API 키 (입면 사진 폴더 자동 읽기). 비우면 아래 목록만 사용
+ folders:{'예나팀':'1TCld4QQEsfF8HEHlD1Cgxt12vxmpVFSd','은아팀':'1LG3N_Mltf1WrEGRmRFGh3eq-Zh_1r1Hr'},
+ cityPrefix:'경기도 수원시 장안구 ',
+ bbox:[37.2885,126.9660,37.3015,126.9800], // 남,서,북,동 (좌표가 없을 때 기본 범위)
+ coords:{},            // 위치를 직접 지정: {12:[37.29,126.97]}
+ roads:null,           // 테스트용: 도로 선 직접 지정
+ photos:{ // 2026-12-10 기준 드라이브 파일 목록
+  '1':['1ByyQaPswPbwf5BcWx3pJDCtuv8EM6tEI'],'2':['1n2nzt1pgRG4G4Yo1htUcN2VYO-9cc1g1'],'3':['1YD3Kyj9aj8sVh-nKDYXP2TDgUa_NhVZ4'],
+  '4':['1EWtOLIO97FkeCQMSS9nKZA0XqYh6ZQMb','1XfZiGIneX1JvhgFN22YgIc2oqMLTFQZw','1cxhh3Hv3oAjGz4Ifx8rUm1ZgGqF-h_FO'],
+  '6':['1ipfYkkQCNXy4urzg6AvNPSqZ7LWEeGxl'],'7':['1muL6hoRrpq_cdf_Sz9IdxdUOSl9zVIPo'],'8':['1yAbfUXle8aXKhhLmIyNguQ3Wpu9JMN1C'],
+  '9':['1Ns3m26j7121oZYInKMwCAQlYRExspa6Y','1qiPYMKf-B8B_tt3tI_DXDYrI5jn3Sajn'],'10':['1CdwoIcGOLzUP_XJiBzhRGAJYVL59lb7Y'],
+  '11':['1la99NesJjN8zV0QFlKRFhno8kwH830A1','1tERotuxDRiZxVPqLmUXTf6pK9NmiCtJp','19Ayl-nuKNNVDViBxWVJhUvnRf682CdFz','13pVORnQLwM7bHFHFPUPJwi9Rtd8NLph0'],
+  '12':['1izm4809Fek62-hSc1KVj9laPXu-PgUoE'],'13':['1FAeLiyBjwlj0GHAYV9bz-epaTR7k8gjB'],'14':['1M_PeT8Z5mnYrLN5CTcV_zm7wV_Ed0v5A'],
+  '15':['1dIcb9j2Yj7ZK7gP6YpRjbwRidFaG_VLc'],'16':['1W45hdwxSmtixh1e9Wgh2Bp2FbUA-JwrB'],'17':['12dgEchCCSOGjfNiuJoghYOlFv_wMqscP'],
+  '18':['1XG4mdh5utRC8iPZ34tO_98hkvoqNql2X'],'19':['1ib-d0PHTWyWFc1mpfhFSU85GmWahmwz0'],'20':['1b_IGSHUzrJfRJhKnTd6MOl8i-NCJ1V5x'],'21':['1gXxIuz0BeDUZkJxMEEAt6R9AmCseNayI']
+ }
+};
+var D=Object.assign({},DEFAULTS,window.YJ_CONFIG||{});
+var root=document.getElementById('yj-app');
+var $=function(id){return document.getElementById(id)};
+var clamp=function(v,a,b){return Math.max(a,Math.min(b,v))};
+var esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+
+/* ================= 스프링(쫀득한 움직임) ================= */
+var live=new Set(),raf=0,lastT=0;
+function Spring(v,k,c){this.v=v;this.t=v;this.p=0;this.k=k||180;this.c=c||13;this.fn=null}
+Spring.prototype.to=function(t){this.t=t;live.add(this);if(!raf){lastT=performance.now();raf=requestAnimationFrame(tick)}return this};
+Spring.prototype.jump=function(v){this.v=this.t=v;this.p=0;live.delete(this);this.fn&&this.fn(v)};
+function tick(now){
+ var dt=Math.min(.032,(now-lastT)/1000);lastT=now;
+ var n=Math.max(1,Math.ceil(dt/.008)),h=dt/n;
+ live.forEach(function(s){
+  for(var i=0;i<n;i++){var a=-s.k*(s.v-s.t)-s.c*s.p;s.p+=a*h;s.v+=s.p*h}
+  if(Math.abs(s.p)<.02&&Math.abs(s.v-s.t)<.004){s.v=s.t;s.p=0;live.delete(s)}
+  s.fn&&s.fn(s.v);
+ });
+ raf=live.size?requestAnimationFrame(tick):0;
+}
+
+/* ================= 상태 ================= */
+var B=[];            // 건물
+var byNo={};
+var teamFilter='전체';
+var notes={};
+function note(key,msg){if(msg)notes[key]=msg;else delete notes[key];
+ $('yj-notice').innerHTML=Object.keys(notes).map(function(k){return'<div>'+esc(notes[k])+'</div>'}).join('')}
+
+/* ================= 시트 읽기 ================= */
+function loadSheet(){
+ return new Promise(function(res,rej){
+  var prev=window.google,done=false;
+  window.google={visualization:{Query:{setResponse:function(r){done=true;window.google=prev;res(r)}}}};
+  var s=document.createElement('script');
+  s.src='https://docs.google.com/spreadsheets/d/'+D.sheetId+'/gviz/tq?headers=1&tqx=out:json&sheet='+encodeURIComponent(D.sheetName);
+  s.onerror=function(){if(!done){window.google=prev;rej(new Error('load'))}};
+  document.head.appendChild(s);
+  setTimeout(function(){if(!done){window.google=prev;rej(new Error('timeout'))}},12000);
+ });
+}
+function parseSheet(r){
+ if(!r||r.status==='error'||!r.table)throw new Error('bad');
+ var cols=r.table.cols.map(function(c){return(c.label||'').trim()});
+ var rows=r.table.rows.map(function(x){return(x.c||[]).map(function(c){return c?c.v:null})});
+ if(!cols.some(Boolean)&&rows.length)cols=rows.shift().map(function(v){return String(v==null?'':v).trim()});
+ var f=function(re){return cols.findIndex(function(c){return re.test(c)})};
+ var i={no:f(/^번호$/),team:f(/^팀$/),road:f(/^(도로|도로명|지번|주소)/),score:f(/유사|점수/),rec:f(/^기록$/),area:f(/^영역$/),rel:f(/^연관/)};
+ var out=[];
+ rows.forEach(function(row){
+  var road=i.road>=0?row[i.road]:null;
+  if(road==null||String(road).trim()==='')return;
+  var no=Number(row[i.no]);if(!isFinite(no))return;
+  var sc=i.score>=0?parseFloat(row[i.score]):NaN;
+  out.push({no:no,team:i.team>=0&&row[i.team]?String(row[i.team]).trim():'',road:String(road).trim(),
+   score:isFinite(sc)?sc:null,rec:i.rec>=0&&row[i.rec]?String(row[i.rec]).trim():'',
+   area:i.area>=0&&row[i.area]?String(row[i.area]).trim():'',relCol:i.rel>=0&&row[i.rel]?String(row[i.rel]):'',
+   photos:[],links:[],x:0,y:0,located:false});
+ });
+ return out;
+}
+
+/* ================= 입면 사진 ================= */
+function thumb(id,w){return'https://drive.google.com/thumbnail?id='+id+'&sz=w'+w}
+async function loadPhotos(){
+ var map={};Object.keys(D.photos).forEach(function(k){map[k]=D.photos[k].slice()});
+ if(D.driveApiKey){
+  var live={};var ok=true;
+  for(var team in D.folders){
+   try{
+    var q=encodeURIComponent("'"+D.folders[team]+"' in parents and trashed=false and mimeType contains 'image/'");
+    var r=await fetch('https://www.googleapis.com/drive/v3/files?pageSize=1000&fields=files(id,name)&q='+q+'&key='+D.driveApiKey);
+    var j=await r.json();if(!j.files)throw 0;
+    j.files.forEach(function(f){
+     var m=f.name.match(/^(\d+)(?:\s*-\s*(\d+))?/);if(!m)return;
+     (live[m[1]]=live[m[1]]||[]).push({id:f.id,sub:m[2]?+m[2]:0});
+    });
+   }catch(e){ok=false}
+  }
+  if(ok){map={};Object.keys(live).forEach(function(k){map[k]=live[k].sort(function(a,b){return a.sub-b.sub}).map(function(x){return x.id})})}
+  else note('drive','드라이브 폴더를 읽지 못해 저장된 사진 목록을 사용했습니다. (폴더가 링크 공개인지, API 키가 맞는지 확인)');
+ }
+ return map;
+}
+
+/* ================= 도로명 → 좌표 ================= */
+function normAddr(s){
+ s=String(s).replace(/^\s*(경기도?\s*)?(수원시\s*)?(장안구\s*)?/,'').replace(/(로|길)\s*(\d)/g,'$1 $2').replace(/번길\s*-\s*/g,'번길 ').replace(/\s+/g,' ').trim();
+ var m=s.match(/^(.+?(?:로|길)(?:\s*\d+번길)?\s*\d+(?:-\d+)?)/);
+ return m?m[1]:s;
+}
+function loadKakao(){
+ return new Promise(function(res,rej){
+  if(window.kakao&&kakao.maps&&kakao.maps.services)return res();
+  var s=document.createElement('script');
+  s.src='https://dapi.kakao.com/v2/maps/sdk.js?appkey='+D.kakaoKey+'&libraries=services&autoload=false';
+  s.onload=function(){kakao.maps.load(res)};s.onerror=function(){rej(new Error('kakao'))};
+  document.head.appendChild(s);
+ });
+}
+var geoCache={};try{geoCache=JSON.parse(localStorage.getItem('yj-geo-v1')||'{}')}catch(e){}
+function saveGeo(){try{localStorage.setItem('yj-geo-v1',JSON.stringify(geoCache))}catch(e){}}
+function geoQuery(g,q){return new Promise(function(res){g.addressSearch(q,function(r,st){res(st===kakao.maps.services.Status.OK&&r[0]?[+r[0].y,+r[0].x]:null)})})}
+async function geocodeAll(onEach){
+ var missing=[];
+ B.forEach(function(b){var c=D.coords[b.no];if(c){b.lat=c[0];b.lng=c[1];b.located=true}});
+ var todo=B.filter(function(b){return !b.located});
+ onEach();
+ if(!todo.length)return;
+ if(!D.kakaoKey){note('geo','카카오 JavaScript 키가 없어 건물을 지도 아래쪽 \'위치 미확인\' 줄에 놓았습니다. 키를 넣으면 도로명으로 실제 위치에 표시됩니다.');return}
+ try{await loadKakao()}catch(e){note('geo','카카오 지도를 불러오지 못했습니다. 키와 등록한 사이트 주소(도메인)를 확인해 주세요.');return}
+ var g=new kakao.maps.services.Geocoder();
+ for(var i=0;i<todo.length;i++){
+  var b=todo[i],q=normAddr(b.road),hit=geoCache[q];
+  if(hit===undefined){
+   hit=await geoQuery(g,D.cityPrefix+q);
+   if(!hit&&/-\d+$/.test(q))hit=await geoQuery(g,D.cityPrefix+q.replace(/-\d+$/,''));
+   if(hit){geoCache[q]=hit;saveGeo()}
+   await new Promise(function(r){setTimeout(r,60)});
+  }
+  if(hit){b.lat=hit[0];b.lng=hit[1];b.located=true}else missing.push(b.no);
+  onEach();
+ }
+ if(missing.length)note('geo','도로명으로 위치를 찾지 못한 건물: #'+missing.join(', #')+' (위치 미확인 줄에 있습니다. 도로명을 확인하거나 좌표를 직접 지정할 수 있습니다)');
+}
+
+/* ================= 도로 선(OpenStreetMap) ================= */
+async function loadRoads(bb){
+ if(D.roads)return D.roads;
+ var key='yj-roads-v1-'+bb.map(function(n){return n.toFixed(3)}).join(',');
+ try{var c=localStorage.getItem(key);if(c)return JSON.parse(c)}catch(e){}
+ var q='[out:json][timeout:25];way["highway"~"^(motorway|trunk|primary|secondary|tertiary|unclassified|residential|living_street|service|pedestrian|footway|path|steps|cycleway)$"]('+bb.join(',')+');out geom;';
+ var r=await fetch('https://overpass-api.de/api/interpreter',{method:'POST',body:'data='+encodeURIComponent(q)});
+ var j=await r.json();
+ var ways=(j.elements||[]).filter(function(w){return w.geometry}).map(function(w){return{h:w.tags.highway,p:w.geometry.map(function(g){return[g.lat,g.lon]})}});
+ try{localStorage.setItem(key,JSON.stringify(ways))}catch(e){}
+ return ways;
+}
+
+/* ================= 좌표 → 화면 ================= */
+var P=180000,LAT0=37.295,COS=Math.cos(LAT0*Math.PI/180),W0=D.bbox[1],N0=D.bbox[2];
+function proj(lat,lng){return[(lng-W0)*COS*P,(N0-lat)*P]}
+
+/* ================= 지도 DOM ================= */
+var vp=$('yj-viewport'),world=$('yj-world'),svg=$('yj-svg'),nodesEl=$('yj-nodes');
+var vx=new Spring(0,110,17),vy=new Spring(0,110,17),vs=new Spring(1,130,18);
+function applyView(){world.style.transform='translate3d('+vx.v+'px,'+vy.v+'px,0) scale('+vs.v+')';nodesEl.style.setProperty('--inv',1/vs.v)}
+vx.fn=vy.fn=vs.fn=applyView;
+function seeded(n){var x=Math.sin(n*127.1)*43758.5453;return x-Math.floor(x)}
+
+function buildNode(b){
+ var el=document.createElement('button');el.className='yj-node';el.dataset.no=b.no;el.title=b.road;
+ var pop=document.createElement('span');pop.className='yj-pop';
+ var html='';
+ if(b.photos.length){
+  var n=Math.min(3,b.photos.length);
+  for(var i=n-1;i>=0;i--){
+   var rot=(seeded(b.no*7+i)-.5)*(i?14:5),ox=i*5,oy=-i*4;
+   html+='<span class="yj-ph" style="background-image:url('+thumb(b.photos[i],300)+');transform:translate('+ox+'px,'+oy+'px) rotate('+rot.toFixed(1)+'deg)"></span>';
+  }
+ }else html='<span class="yj-ph none">입면<br>없음</span>';
+ html+='<span class="yj-no">#'+b.no+'</span>';
+ if(b.score!=null)html+='<span class="yj-badge">'+b.score+'</span>';
+ pop.innerHTML=html;el.appendChild(pop);
+ b.el=el;b.pop=pop;
+ b.sx=new Spring(0,70,11);b.sy=new Spring(0,70,11);
+ b.ps=new Spring(1,260,12);b.pr=new Spring(0,240,10);
+ var place=function(){el.style.transform='translate3d('+b.sx.v+'px,'+b.sy.v+'px,0) scale(var(--inv))';b.lines.forEach(function(l){l.upd()})};
+ b.sx.fn=b.sy.fn=place;
+ var tf=function(){pop.style.transform='scale('+b.ps.v+') rotate('+b.pr.v+'deg)'};
+ b.ps.fn=b.pr.fn=tf;
+ b.lines=[];
+ el.addEventListener('pointerenter',function(){el.classList.add('hot');b.ps.to(1.3);b.pr.to((seeded(b.no)-.5)*8)});
+ el.addEventListener('pointerleave',function(){el.classList.remove('hot');b.ps.to(1);b.pr.to(0)});
+ el.addEventListener('pointerdown',function(){b.ps.jump(b.ps.v);b.ps.to(.88)});
+ el.addEventListener('pointerup',function(){b.ps.to(1.3)});
+ nodesEl.appendChild(el);
+}
+function layout(first){
+ var loc=B.filter(function(b){return b.located});
+ loc.forEach(function(b){var p=proj(b.lat,b.lng);b.x=p[0];b.y=p[1]});
+ var maxY=loc.length?Math.max.apply(null,loc.map(function(b){return b.y})):0;
+ var minX=loc.length?Math.min.apply(null,loc.map(function(b){return b.x})):0;
+ var un=B.filter(function(b){return !b.located});
+ un.forEach(function(b,i){b.x=minX+(i%12)*86;b.y=maxY+(loc.length?150:0)+Math.floor(i/12)*92});
+ B.forEach(function(b){
+  if(b.placed){b.sx.to(b.x);b.sy.to(b.y)}
+  else{b.sx.jump(b.x);b.sy.jump(b.y);b.placed=true}
+ });
+ drawTrayLabel(un,loc.length);
+}
+function drawTrayLabel(un,hasLoc){
+ var old=svg.querySelector('.yj-tray');if(old)old.remove();
+ if(!un.length||!hasLoc)return;
+ var minX=Math.min.apply(null,un.map(function(b){return b.x})),y=Math.min.apply(null,un.map(function(b){return b.y}))-80;
+ var t=document.createElementNS('http://www.w3.org/2000/svg','text');t.setAttribute('class','yj-tray yj-tray-label');t.setAttribute('x',minX-24);t.setAttribute('y',y);t.textContent='위치 미확인';svg.appendChild(t);
+}
+function bounds(list){
+ var xs=list.map(function(b){return b.x}),ys=list.map(function(b){return b.y});
+ return{x0:Math.min.apply(null,xs),x1:Math.max.apply(null,xs),y0:Math.min.apply(null,ys),y1:Math.max.apply(null,ys)};
+}
+function fit(list,instant){
+ list=list&&list.length?list:B;if(!list.length)return;
+ var bb=bounds(list),r=vp.getBoundingClientRect(),pad=130;
+ var w=Math.max(bb.x1-bb.x0,200),h=Math.max(bb.y1-bb.y0,200);
+ var s=clamp(Math.min((r.width-pad*2)/w,(r.height-pad*2)/h),.2,2.2);
+ var cx=(bb.x0+bb.x1)/2,cy=(bb.y0+bb.y1)/2;
+ var tx=r.width/2-cx*s,ty=r.height/2-cy*s;
+ if(instant){vx.jump(tx);vy.jump(ty);vs.jump(s)}else{vx.to(tx);vy.to(ty);vs.to(s)}
+}
+
+/* 도로 선 */
+function drawRoads(ways){
+ svg.querySelectorAll('.yj-roads').forEach(function(n){n.remove()});
+ var g=document.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('class','yj-roads');
+ var rank={motorway:3,trunk:3,primary:3,secondary:2,tertiary:2};
+ ways.sort(function(a,b){return(rank[a.h]||0)-(rank[b.h]||0)});
+ ways.forEach(function(w){
+  var pl=document.createElementNS('http://www.w3.org/2000/svg','polyline');
+  pl.setAttribute('points',w.p.map(function(q){var p=proj(q[0],q[1]);return p[0].toFixed(1)+','+p[1].toFixed(1)}).join(' '));
+  var big=rank[w.h]||0,small=/footway|path|steps|cycleway|pedestrian/.test(w.h);
+  pl.setAttribute('fill','none');pl.setAttribute('stroke',big?'#8d8d8d':small?'#d6d6d6':'#bcbcbc');
+  pl.setAttribute('stroke-width',big===3?'1.8':big?'1.3':'.9');pl.setAttribute('stroke-linecap','round');pl.setAttribute('stroke-linejoin','round');
+  pl.setAttribute('vector-effect','non-scaling-stroke');
+  if(small)pl.setAttribute('stroke-dasharray','3 3');
+  g.appendChild(pl);
+ });
+ svg.insertBefore(g,svg.firstChild);
+}
+
+/* 연관선 */
+function buildLinks(){
+ svg.querySelectorAll('.yj-links').forEach(function(n){n.remove()});
+ var g=document.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('class','yj-links');svg.appendChild(g);
+ var seen={};
+ B.forEach(function(b){
+  var nums={};
+  (b.rec.match(/(\d{1,3})\s*번/g)||[]).forEach(function(m){nums[parseInt(m,10)]=1});
+  (b.relCol.match(/\d+/g)||[]).forEach(function(m){nums[+m]=1});
+  Object.keys(nums).forEach(function(k){
+   k=+k;if(k===b.no||!byNo[k])return;
+   var id=Math.min(k,b.no)+'-'+Math.max(k,b.no);if(seen[id])return;seen[id]=1;
+   var o=byNo[k],ln=document.createElementNS('http://www.w3.org/2000/svg','line');
+   ln.setAttribute('stroke','#c8372d');ln.setAttribute('stroke-width','1');ln.setAttribute('vector-effect','non-scaling-stroke');ln.setAttribute('opacity','.85');
+   g.appendChild(ln);
+   var item={a:b,b:o,upd:function(){ln.setAttribute('x1',b.sx.v);ln.setAttribute('y1',b.sy.v);ln.setAttribute('x2',o.sx.v);ln.setAttribute('y2',o.sy.v)},el:ln};
+   b.lines.push(item);o.lines.push(item);item.upd();
+   b.links.push(k);o.links.push(b.no);
+  });
+ });
+}
+
+/* ================= 지도 조작 ================= */
+var ptrs={},drag=null,pinch=null;
+vp.addEventListener('pointerdown',function(e){
+ if(e.target.closest('.yj-filters,.yj-zoom'))return;
+ vp.setPointerCapture(e.pointerId);
+ ptrs[e.pointerId]={x:e.clientX,y:e.clientY};
+ var ids=Object.keys(ptrs);
+ if(ids.length===2){var a=ptrs[ids[0]],b=ptrs[ids[1]];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),s:vs.v};drag=null;return}
+ var node=e.target.closest('.yj-node');
+ drag={x:e.clientX,y:e.clientY,ox:vx.v,oy:vy.v,moved:false,node:node,hist:[{t:performance.now(),x:e.clientX,y:e.clientY}]};
+ vx.jump(vx.v);vy.jump(vy.v);
+});
+vp.addEventListener('pointermove',function(e){
+ if(!ptrs[e.pointerId])return;ptrs[e.pointerId]={x:e.clientX,y:e.clientY};
+ if(pinch){
+  var ids=Object.keys(ptrs);if(ids.length<2)return;
+  var a=ptrs[ids[0]],b=ptrs[ids[1]],d=Math.hypot(a.x-b.x,a.y-b.y);
+  var ns=clamp(pinch.s*d/pinch.d,.2,6),r=vp.getBoundingClientRect(),cx=(a.x+b.x)/2-r.left,cy=(a.y+b.y)/2-r.top;
+  var wx=(cx-vx.v)/vs.v,wy=(cy-vy.v)/vs.v;vs.jump(ns);vx.jump(cx-wx*ns);vy.jump(cy-wy*ns);return;
+ }
+ if(!drag)return;
+ var dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+ if(!drag.moved&&Math.hypot(dx,dy)>6){drag.moved=true;vp.classList.add('drag')}
+ if(drag.moved){
+  vx.jump(drag.ox+dx);vy.jump(drag.oy+dy);
+  drag.hist.push({t:performance.now(),x:e.clientX,y:e.clientY});if(drag.hist.length>6)drag.hist.shift();
+ }
+});
+function endPtr(e){
+ if(!ptrs[e.pointerId])return;delete ptrs[e.pointerId];
+ if(pinch){if(Object.keys(ptrs).length<2)pinch=null;return}
+ if(!drag)return;vp.classList.remove('drag');
+ if(drag.moved){
+  var h=drag.hist,a=h[0],b=h[h.length-1],dt=Math.max(16,b.t-a.t);
+  var vxp=(b.x-a.x)/dt*1000,vyp=(b.y-a.y)/dt*1000;
+  vx.to(vx.v+clamp(vxp*.22,-420,420));vy.to(vy.v+clamp(vyp*.22,-420,420));
+ }else if(drag.node){
+  var b2=byNo[drag.node.dataset.no];if(b2)openModal(b2,drag.node.querySelector('.yj-pop').getBoundingClientRect());
+ }
+ drag=null;
+}
+vp.addEventListener('pointerup',endPtr);vp.addEventListener('pointercancel',endPtr);
+function zoomAt(f,cx,cy){
+ var ns=clamp(vs.t*f,.2,6),wx=(cx-vx.t)/vs.t,wy=(cy-vy.t)/vs.t;
+ vx.to(cx-wx*ns);vy.to(cy-wy*ns);vs.to(ns);
+}
+vp.addEventListener('wheel',function(e){e.preventDefault();var r=vp.getBoundingClientRect();zoomAt(Math.exp(-e.deltaY*.0016),e.clientX-r.left,e.clientY-r.top)},{passive:false});
+$('yj-zin').onclick=function(){var r=vp.getBoundingClientRect();zoomAt(1.5,r.width/2,r.height/2)};
+$('yj-zout').onclick=function(){var r=vp.getBoundingClientRect();zoomAt(1/1.5,r.width/2,r.height/2)};
+
+/* 필터 */
+function buildFilters(){
+ var teams=['전체'].concat(B.map(function(b){return b.team}).filter(function(t,i,a){return t&&a.indexOf(t)===i}));
+ var box=$('yj-filters');box.innerHTML='';
+ teams.forEach(function(t){
+  var c=document.createElement('button');c.className='yj-chip'+(t===teamFilter?' on':'');c.textContent=t;
+  c.onclick=function(){teamFilter=t;box.querySelectorAll('.yj-chip').forEach(function(x){x.classList.toggle('on',x===c)});applyFilter()};
+  box.appendChild(c);
+ });
+}
+function applyFilter(){
+ B.forEach(function(b){b.el.classList.toggle('off',teamFilter!=='전체'&&b.team!==teamFilter)});
+ var vis=B.filter(function(b){return teamFilter==='전체'||b.team===teamFilter});
+ fit(vis);
+}
+function updateSub(){
+ var withP=B.filter(function(b){return b.photos.length}).length,loc=B.filter(function(b){return b.located}).length;
+ $('yj-sub').textContent='건물 '+B.length+'채 · 입면 사진 있음 '+withP+' · 없음 '+(B.length-withP)+(loc<B.length?' · 위치 확인 '+loc+'/'+B.length:'');
+}
+
+/* ================= 상세 창 ================= */
+var modal=$('yj-modal'),sheet=$('yj-sheet'),stage=$('yj-stage'),cur=null,idx=0,img=null,mOrigin=null;
+var mp=new Spring(0,190,15);
+function applyModal(){
+ var p=mp.v;
+ $('yj-back').style.opacity=clamp(p,0,1);
+ var o=mOrigin||{dx:0,dy:0,s:.1};
+ sheet.style.transform='translate3d('+((1-p)*o.dx)+'px,'+((1-p)*o.dy)+'px,0) scale('+(o.s+(1-o.s)*p)+')';
+ sheet.style.opacity=clamp(p*2.5,0,1);
+ if(mp.t===0&&p<.02){modal.hidden=true}
+}
+mp.fn=applyModal;
+var ix=new Spring(0,210,13),iy=new Spring(0,210,13),iz=new Spring(1,160,13),ir=new Spring(0,210,12);
+function applyImg(){if(img)img.style.transform='translate3d('+ix.v+'px,'+iy.v+'px,0) rotate('+ir.v+'deg) scale('+iz.v+')'}
+ix.fn=iy.fn=iz.fn=ir.fn=applyImg;
+
+function openModal(b,rect){
+ cur=b;idx=0;
+ var sr;modal.hidden=false;sheet.style.transform='none';sr=sheet.getBoundingClientRect();
+ var rr=root.getBoundingClientRect();
+ mOrigin={dx:rect.left+rect.width/2-(sr.left+sr.width/2),dy:rect.top+rect.height/2-(sr.top+sr.height/2),s:clamp(rect.width/sr.width,.05,.5)};
+ mp.k=190;mp.c=15;mp.jump(0);modal.hidden=false;mp.to(1);
+ render();
+}
+function closeModal(){mp.k=230;mp.c=24;mp.to(0)}
+function show(b){cur=b;idx=0;render()}
+function render(){
+ var b=cur;
+ var f=function(n){return Math.max(0,Math.min(1,b.score-n))*100};
+ var dots='';if(b.score!=null)for(var i=0;i<3;i++)dots+='<span class="yj-dot" style="--f:'+f(i)+'%"></span>';
+ $('yj-info').innerHTML=
+  '<div class="yj-chips"><span class="yj-tag">#'+b.no+'</span>'+(b.team?'<span class="yj-tag">'+esc(b.team)+'</span>':'')+(b.area?'<span class="yj-tag">'+esc(b.area)+'영역</span>':'')+'</div>'+
+  '<h2>'+esc(b.road)+'</h2>'+
+  '<p class="yj-label">다른 건물과 같은 정도</p>'+
+  '<div class="yj-score">'+(b.score!=null?dots+'<b>'+b.score+' / 3</b>':'<span style="color:#aaa;font-size:13px">점수 없음</span>')+'</div>'+
+  '<p class="yj-label">기록</p>'+
+  '<p class="yj-rec'+(b.rec?'':' none')+'">'+(b.rec?esc(b.rec):'아직 기록이 없습니다')+'</p>'+
+  (b.links.length?'<p class="yj-label">연관 건물</p><div class="yj-rel">'+b.links.map(function(n){return'<button data-no="'+n+'">#'+n+' '+esc(byNo[n].road)+'</button>'}).join('')+'</div>':'');
+ $('yj-info').querySelectorAll('.yj-rel button').forEach(function(x){x.onclick=function(){show(byNo[+x.dataset.no])}});
+ var th=$('yj-thumbs');th.innerHTML='';
+ if(b.photos.length>1)b.photos.forEach(function(id,i){
+  var t=document.createElement('button');t.style.backgroundImage='url('+thumb(id,200)+')';t.className=i===idx?'on':'';
+  t.onclick=function(){setIdx(i,i>idx?1:-1)};th.appendChild(t);
+ });
+ setStage();
+}
+function setStage(){
+ stage.querySelectorAll('img,.yj-empty').forEach(function(n){n.remove()});img=null;
+ ix.jump(0);iy.jump(0);ir.jump(0);iz.jump(1);
+ var b=cur,c=$('yj-count');
+ if(!b.photos.length){
+  c.textContent='';
+  var e=document.createElement('div');e.className='yj-empty';
+  e.innerHTML='입면 사진 없음<small>팀 폴더의 \'입면 사진\'에 <b>'+b.no+'.jpg</b> 로 올리면 여기에 표시됩니다</small>';stage.appendChild(e);return;
+ }
+ c.textContent=(idx+1)+' / '+b.photos.length;
+ img=document.createElement('img');img.draggable=false;img.alt='#'+b.no+' 입면';img.src=thumb(b.photos[idx],2000);
+ img.onerror=function(){if(img===this){this.remove();var e=document.createElement('div');e.className='yj-empty';e.innerHTML='사진을 불러오지 못했습니다<small>입면 사진 폴더가 \'링크가 있는 모든 사용자\'로 공개되어 있는지 확인해 주세요</small>';stage.appendChild(e)}};
+ stage.insertBefore(img,c);
+ $('yj-thumbs').querySelectorAll('button').forEach(function(t,i){t.classList.toggle('on',i===idx)});
+}
+function setIdx(i,dir){
+ var sw=stage.getBoundingClientRect().width;
+ ix.k=300;ix.c=26;ix.to(-dir*sw*1.1);
+ setTimeout(function(){ix.k=210;ix.c=13;idx=i;setStage();ix.jump(dir*sw*.7);ix.to(0)},130);
+}
+function rubber(v,lim){return Math.abs(v)<=lim?v:Math.sign(v)*(lim+(Math.abs(v)-lim)*.35)}
+var sd=null;
+stage.addEventListener('pointerdown',function(e){
+ if(!img)return;stage.setPointerCapture(e.pointerId);
+ sd={x:e.clientX,y:e.clientY,ox:ix.v,oy:iy.v,mode:iz.t>1.05?'pan':'swipe',moved:false,hist:[{t:performance.now(),x:e.clientX}]};
+ ix.jump(ix.v);iy.jump(iy.v);ir.jump(ir.v);
+});
+stage.addEventListener('pointermove',function(e){
+ if(!sd)return;var dx=e.clientX-sd.x,dy=e.clientY-sd.y,r=stage.getBoundingClientRect();
+ if(!sd.moved&&Math.hypot(dx,dy)>6)sd.moved=true;if(!sd.moved)return;
+ if(sd.mode==='pan'){var lx=(iz.t-1)*r.width/2,ly=(iz.t-1)*r.height/2;ix.jump(rubber(sd.ox+dx,lx));iy.jump(rubber(sd.oy+dy,ly))}
+ else{
+  var edge=(idx===0&&dx>0)||(idx===cur.photos.length-1&&dx<0);
+  ix.jump(edge?dx*.3:dx);iy.jump(dy*.3);ir.jump((edge?dx*.3:dx)*.012);
+  sd.hist.push({t:performance.now(),x:e.clientX});if(sd.hist.length>5)sd.hist.shift();
+ }
+});
+function stageEnd(e){
+ if(!sd)return;var s=sd;sd=null;var r=stage.getBoundingClientRect();
+ if(!s.moved){
+  if(iz.t>1.05){iz.to(1);ix.to(0);iy.to(0)}
+  else{img.style.transformOrigin=((e.clientX-r.left)/r.width*100)+'% '+((e.clientY-r.top)/r.height*100)+'%';iz.jump(.96);iz.to(2.3)}
+  return;
+ }
+ if(s.mode==='pan'){var lx=(iz.t-1)*r.width/2,ly=(iz.t-1)*r.height/2;ix.to(clamp(ix.v,-lx,lx));iy.to(clamp(iy.v,-ly,ly));return}
+ var h=s.hist,a=h[0],b=h[h.length-1],v=(b.x-a.x)/Math.max(16,b.t-a.t)*1000,dx=e.clientX-s.x;
+ var dir=(dx<-r.width*.16||v<-600)?1:(dx>r.width*.16||v>600)?-1:0;
+ var n=idx+dir;
+ if(dir&&n>=0&&n<cur.photos.length)setIdx(n,dir);else{ix.to(0);iy.to(0);ir.to(0)}
+}
+stage.addEventListener('pointerup',stageEnd);stage.addEventListener('pointercancel',stageEnd);
+$('yj-close').onclick=closeModal;$('yj-back').onclick=closeModal;
+document.addEventListener('keydown',function(e){
+ if(modal.hidden)return;
+ if(e.key==='Escape')closeModal();
+ else if(e.key==='ArrowRight'&&cur.photos.length>idx+1)setIdx(idx+1,1);
+ else if(e.key==='ArrowLeft'&&idx>0)setIdx(idx-1,-1);
+});
+
+/* ================= 시작 ================= */
+(async function init(){
+ var table;
+ try{table=parseSheet(await loadSheet())}
+ catch(e){
+  $('yj-sub').textContent='시트를 불러오지 못했습니다';
+  note('sheet','시트를 읽지 못했습니다. 구글 시트가 \'링크가 있는 모든 사용자 – 뷰어\'로 공유되어 있는지 확인해 주세요.');return;
+ }
+ B=table;B.forEach(function(b){byNo[b.no]=b});
+ var photos=await loadPhotos();
+ B.forEach(function(b){b.photos=photos[b.no]||[]});
+ B.forEach(buildNode);buildLinks();buildFilters();updateSub();
+ layout();fit(null,true);
+ var rendered=0;
+ await geocodeAll(function(){layout();updateSub();fit(null)});
+ var loc=B.filter(function(b){return b.located});
+ if(loc.length){
+  fit(null);
+  var pad=.0012,b0=D.bbox;
+  var s=Math.min(b0[0],Math.min.apply(null,loc.map(function(b){return b.lat}))-pad),w=Math.min(b0[1],Math.min.apply(null,loc.map(function(b){return b.lng}))-pad),
+      n=Math.max(b0[2],Math.max.apply(null,loc.map(function(b){return b.lat}))+pad),e=Math.max(b0[3],Math.max.apply(null,loc.map(function(b){return b.lng}))+pad);
+  try{drawRoads(await loadRoads([s,w,n,e]))}catch(err){note('roads','도로 선(OpenStreetMap)을 불러오지 못했습니다. 잠시 뒤 새로고침해 주세요.')}
+ }
+ window.addEventListener('resize',function(){fit(null)});
+})();
+})();
+</script>
+</div>

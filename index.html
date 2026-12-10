@@ -245,8 +245,19 @@ async function loadRoads(bb){
  var key='yj-roads-v1-'+bb.map(function(n){return n.toFixed(3)}).join(',');
  try{var c=localStorage.getItem(key);if(c)return JSON.parse(c)}catch(e){}
  var q='[out:json][timeout:25];way["highway"~"^(motorway|trunk|primary|secondary|tertiary|unclassified|residential|living_street|service|pedestrian|footway|path|steps|cycleway)$"]('+bb.join(',')+');out geom;';
- var r=await fetch('https://overpass-api.de/api/interpreter',{method:'POST',body:'data='+encodeURIComponent(q)});
- var j=await r.json();
+ var mirrors=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://overpass.private.coffee/api/interpreter','https://maps.mail.ru/osm/tools/overpass/api/interpreter'];
+ var j=null;
+ for(var m=0;m<mirrors.length&&!j;m++){
+  try{
+   var ac=new AbortController(),tm=setTimeout(function(){ac.abort()},20000);
+   var r=await fetch(mirrors[m],{method:'POST',body:'data='+encodeURIComponent(q),signal:ac.signal});
+   clearTimeout(tm);
+   if(!r.ok)continue;
+   var jj=await r.json();
+   if(jj&&jj.elements&&jj.elements.length)j=jj;
+  }catch(e){}
+ }
+ if(!j)throw new Error('roads');
  var ways=(j.elements||[]).filter(function(w){return w.geometry}).map(function(w){return{h:w.tags.highway,p:w.geometry.map(function(g){return[g.lat,g.lon]})}});
  try{localStorage.setItem(key,JSON.stringify(ways))}catch(e){}
  return ways;

@@ -55,7 +55,9 @@
 #yj-app .yj-empty{position:absolute;inset:18px;border:1px dashed #999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#777;font-size:15px;text-align:center;padding:20px}
 #yj-app .yj-empty small{font-size:12px;color:#999}
 #yj-app .yj-nlab{position:absolute;top:-6px;font-size:11px;font-weight:700;line-height:1;color:#111;white-space:nowrap;pointer-events:none;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 2px #fff}
-#yj-app .yj-count{position:absolute;left:12px;top:10px;font-size:12px;color:#555;background:rgba(255,255,255,.85);padding:2px 8px;border-radius:99px}
+#yj-app .yj-stage img.yj-pp{inset:auto;left:50%;top:50%;width:auto;height:auto;object-fit:fill;pointer-events:auto;cursor:grab;touch-action:none}
+#yj-app .yj-stage img.yj-pp.drag{cursor:grabbing}
+#yj-app .yj-count{z-index:999;position:absolute;left:12px;top:10px;font-size:12px;color:#555;background:rgba(255,255,255,.85);padding:2px 8px;border-radius:99px}
 #yj-app .yj-thumbs{display:flex;gap:6px;padding:8px;overflow-x:auto;min-height:0}
 #yj-app .yj-thumbs:empty{display:none}
 #yj-app .yj-thumbs button{flex:0 0 auto;width:64px;height:48px;background:#eee center/cover;border:0;opacity:.6;transition:opacity .2s}
@@ -541,14 +543,14 @@ function render(){
   (b.links.length?'<p class="yj-label">연관 건물</p><div class="yj-rel">'+b.links.map(function(n){return'<button data-no="'+n+'">'+n+' '+esc(byNo[n].road)+'</button>'}).join('')+'</div>':'');
  $('yj-info').querySelectorAll('.yj-rel button').forEach(function(x){x.onclick=function(){show(byNo[+x.dataset.no])}});
  var th=$('yj-thumbs');th.innerHTML='';
- if(b.photos.length>1)b.photos.forEach(function(id,i){
+ if(0)b.photos.forEach(function(id,i){
   var t=document.createElement('button');t.style.backgroundImage='url('+thumb(id,200)+')';t.className=i===idx?'on':'';
   t.onclick=function(){setIdx(i,i>idx?1:-1)};th.appendChild(t);
  });
  setStage();
 }
 function setStage(){
- stage.querySelectorAll('img,.yj-empty').forEach(function(n){n.remove()});img=null;
+ stage.querySelectorAll('img,.yj-empty,.yj-pp').forEach(function(n){n.remove()});img=null;
  ix.jump(0);iy.jump(0);ir.jump(0);iz.jump(1);
  var b=cur,c=$('yj-count');
  if(!b.photos.length){
@@ -556,11 +558,27 @@ function setStage(){
   var e=document.createElement('div');e.className='yj-empty';
   e.innerHTML='입면 사진 없음<small>팀 폴더의 \'입면 사진\'에 <b>'+b.no+'.jpg</b> 로 올리면 여기에 표시됩니다</small>';stage.appendChild(e);return;
  }
+ if(b.photos.length>1){buildPile(b);c.textContent='사진 '+b.photos.length+'장 · 끌어서 뒤적여 보세요';return}
  c.textContent=(idx+1)+' / '+b.photos.length;
  img=document.createElement('img');img.draggable=false;img.alt=b.no+' 입면';img.src=thumb(b.photos[idx],2000);
  img.onerror=function(){if(img===this){this.remove();var e=document.createElement('div');e.className='yj-empty';e.innerHTML='사진을 불러오지 못했습니다<small>입면 사진 폴더가 \'링크가 있는 모든 사용자\'로 공개되어 있는지 확인해 주세요</small>';stage.appendChild(e)}};
  stage.insertBefore(img,c);
  $('yj-thumbs').querySelectorAll('button').forEach(function(t,i){t.classList.toggle('on',i===idx)});
+}
+function buildPile(b){
+ var n=b.photos.length,W=stage.offsetWidth,H=stage.offsetHeight,z=10,cnt=$('yj-count'),h=Math.round(H*(n>2?.6:.66));
+ b.photos.forEach(function(id,i){
+  var el=document.createElement('img');el.className='yj-pp';el.draggable=false;el.alt=b.no+' 입면 '+(i+1);
+  el.style.height=h+'px';el.style.maxWidth=Math.round(W*.7)+'px';el.style.zIndex=1+i;
+  var p={x:(i-(n-1)/2)*W*.13+(seeded(b.no*11+i)-.5)*W*.04,y:(seeded(b.no*13+i)-.5)*H*.1+(i%2?H*.04:-H*.04),r:(seeded(b.no*7+i)-.5)*12},st=null;
+  var put=function(ex){el.style.transform='translate(-50%,-50%) translate('+p.x+'px,'+p.y+'px) rotate('+p.r+'deg)'+(ex||'')};
+  put();el.onerror=function(){el.remove()};el.src=thumb(id,1400);
+  el.addEventListener('pointerdown',function(e){e.preventDefault();el.setPointerCapture(e.pointerId);z++;el.style.zIndex=z;el.classList.add('drag');st={x:e.clientX,y:e.clientY,px:p.x,py:p.y};put(' scale(1.03)')});
+  el.addEventListener('pointermove',function(e){if(!st)return;var sc=sheet.getBoundingClientRect().width/sheet.offsetWidth||1;p.x=clamp(st.px+(e.clientX-st.x)/sc,-W/2+40,W/2-40);p.y=clamp(st.py+(e.clientY-st.y)/sc,-H/2+40,H/2-40);put(' scale(1.03)')});
+  var end=function(){if(!st)return;st=null;el.classList.remove('drag');put()};
+  el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);
+  stage.insertBefore(el,cnt);
+ });
 }
 function setIdx(i,dir){
  var sw=stage.getBoundingClientRect().width;

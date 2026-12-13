@@ -554,13 +554,13 @@ function render(){
 function setStage(){
  stage.querySelectorAll('img,.yj-empty,.yj-pp').forEach(function(n){n.remove()});img=null;
  ix.jump(0);iy.jump(0);ir.jump(0);iz.jump(1);
- var b=cur,c=$('yj-count');stage.classList.toggle('pile',b.photos.length>1);
+ var b=cur,c=$('yj-count');stage.classList.toggle('pile',b.photos.length>0);
  if(!b.photos.length){
   c.textContent='';
   var e=document.createElement('div');e.className='yj-empty';
   e.innerHTML='입면 사진 없음<small>팀 폴더의 \'입면 사진\'에 <b>'+b.no+'.jpg</b> 로 올리면 여기에 표시됩니다</small>';stage.appendChild(e);return;
  }
- if(b.photos.length>1){buildPile(b);c.textContent='';return}
+ if(b.photos.length>0){buildPile(b);c.textContent='';return}
  c.textContent=(idx+1)+' / '+b.photos.length;
  img=document.createElement('img');img.draggable=false;img.alt=b.no+' 입면';img.src=thumb(b.photos[idx],2000);
  img.onerror=function(){if(img===this){this.remove();var e=document.createElement('div');e.className='yj-empty';e.innerHTML='사진을 불러오지 못했습니다<small>입면 사진 폴더가 \'링크가 있는 모든 사용자\'로 공개되어 있는지 확인해 주세요</small>';stage.appendChild(e)}};

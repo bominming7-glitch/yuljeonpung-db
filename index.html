@@ -17,7 +17,8 @@
 #yj-app .yj-chip.zero{opacity:.38;cursor:default}
 #yj-app #yj-viewport{position:absolute;inset:0;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
 #yj-app #yj-viewport.drag{cursor:grabbing}
-#yj-app #yj-world{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+#yj-app #yj-bgc{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+#yj-app #yj-world{position:absolute;left:0;top:0;transform-origin:0 0}
 #yj-app #yj-svg{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible;pointer-events:none}
 #yj-app #yj-nodes{position:absolute;left:0;top:0;--inv:1}
 #yj-app .yj-node{position:absolute;left:0;top:0;width:0;height:0;z-index:2}
@@ -30,6 +31,7 @@
 #yj-app .yj-badge{position:absolute;right:-8px;bottom:-8px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--ink);color:#fff;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;z-index:9}
 #yj-app .yj-no{position:absolute;left:-2px;top:-15px;font-size:10px;color:var(--gray);z-index:9;white-space:nowrap}
 #yj-app .yj-tray-label{font-size:12px;fill:#999}
+#yj-app .yj-side::before{content:"";position:absolute;z-index:-1;left:-28px;top:-22px;right:-90px;bottom:-60px;background:linear-gradient(90deg,#fff 0,#fff 72%,rgba(255,255,255,0) 100%);-webkit-mask-image:linear-gradient(180deg,#000 0,#000 86%,transparent 100%);mask-image:linear-gradient(180deg,#000 0,#000 86%,transparent 100%)}
 #yj-app .yj-intro{margin-top:16px;border-top:1px solid var(--ink);padding-top:10px;color:#222}
 #yj-app .yj-intro h2{margin:0;font-size:16px;font-weight:800;letter-spacing:-.02em;cursor:pointer;display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left}
 #yj-app .yj-intro h2 i{font-style:normal;font-weight:400;font-size:15px;color:#888;transition:transform .25s}
@@ -92,7 +94,7 @@
 </aside>
 <div class="yj-filters" id="yj-filters"></div>
 </div>
-<div id="yj-viewport"><div id="yj-world"><svg id="yj-svg"></svg><div id="yj-nodes"></div></div></div>
+<div id="yj-viewport"><canvas id="yj-bgc"></canvas><div id="yj-world"><svg id="yj-svg"></svg><div id="yj-nodes"></div></div></div>
 <div id="yj-notice"></div>
 <div class="yj-zoom"><button id="yj-zin" aria-label="확대">+</button><button id="yj-zout" aria-label="축소">−</button></div>
 
@@ -291,7 +293,23 @@ function proj(lat,lng){return[(lng-W0)*COS*P,(N0-lat)*P]}
 /* ================= 지도 DOM ================= */
 var vp=$('yj-viewport'),world=$('yj-world'),svg=$('yj-svg'),nodesEl=$('yj-nodes');
 var vx=new Spring(0,110,21),vy=new Spring(0,110,21),vs=new Spring(1,130,23);
-function applyView(){world.style.transform='translate3d('+vx.v+'px,'+vy.v+'px,0) scale('+vs.v+')';nodesEl.style.setProperty('--inv',1/vs.v)}
+/* 배경 지도(벡터, 캔버스로 매 프레임 다시 그려서 확대해도 선이 깨지지 않음) */
+var bgc=$('yj-bgc'),bgx=bgc.getContext('2d'),bgP=null;
+function drawBg(){
+ if(!bgP)return;
+ var r=vp.getBoundingClientRect(),dpr=window.devicePixelRatio||1,w=Math.max(1,Math.round(r.width*dpr)),h=Math.max(1,Math.round(r.height*dpr));
+ if(bgc.width!==w||bgc.height!==h){bgc.width=w;bgc.height=h}
+ bgx.setTransform(1,0,0,1,0,0);bgx.clearRect(0,0,w,h);
+ var k=vs.v*dpr*.1;bgx.setTransform(k,0,0,k,vx.v*dpr,vy.v*dpr);
+ bgx.lineJoin='round';bgx.lineCap='round';
+ bgx.strokeStyle='rgb(214,150,150)';bgx.lineWidth=.7*dpr/k;bgx.stroke(bgP.r);
+ bgx.strokeStyle='rgb(70,48,48)';bgx.lineWidth=1*dpr/k;bgx.stroke(bgP.k);
+}
+async function loadBg(){
+ var res=await fetch('yuljeonpung-bg.json?v=1');if(!res.ok)throw new Error('bg '+res.status);
+ var j=await res.json();bgP={r:new Path2D(j.r),k:new Path2D(j.k)};drawBg();
+}
+function applyView(){world.style.transform='translate3d('+vx.v+'px,'+vy.v+'px,0) scale('+vs.v+')';nodesEl.style.setProperty('--inv',1/vs.v);drawBg()}
 vx.fn=vy.fn=vs.fn=applyView;
 function seeded(n){var x=Math.sin(n*127.1)*43758.5453;return x-Math.floor(x)}
 
@@ -606,6 +624,7 @@ document.addEventListener('keydown',function(e){
  B.forEach(function(b){b.photos=photos[b.no]||[]});
  B.forEach(buildNode);buildLinks();buildFilters();updateSub();
  layout();fit(null,true);
+ try{await loadBg()}catch(err){}
  var rendered=0;
  await geocodeAll(function(){layout();updateSub();fit(null)});
  var loc=B.filter(function(b){return b.located});
@@ -614,9 +633,9 @@ document.addEventListener('keydown',function(e){
   var pad=.0012,b0=D.bbox;
   var s=Math.min(b0[0],Math.min.apply(null,loc.map(function(b){return b.lat}))-pad),w=Math.min(b0[1],Math.min.apply(null,loc.map(function(b){return b.lng}))-pad),
       n=Math.max(b0[2],Math.max.apply(null,loc.map(function(b){return b.lat}))+pad),e=Math.max(b0[3],Math.max.apply(null,loc.map(function(b){return b.lng}))+pad);
-  try{drawRoads(await loadRoads([s,w,n,e]))}catch(err){note('roads','도로 선(OpenStreetMap)을 불러오지 못했습니다. 잠시 뒤 새로고침해 주세요.')}
+  if(!bgP){try{drawRoads(await loadRoads([s,w,n,e]))}catch(err){note('roads','도로 선(OpenStreetMap)을 불러오지 못했습니다. 잠시 뒤 새로고침해 주세요.')}}
  }
- window.addEventListener('resize',function(){fit(null)});
+ window.addEventListener('resize',function(){fit(null);drawBg()});
 })();
 })();
 </script>

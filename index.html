@@ -55,6 +55,7 @@
 #yj-app .yj-empty{position:absolute;inset:18px;border:1px dashed #999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#777;font-size:15px;text-align:center;padding:20px}
 #yj-app .yj-empty small{font-size:12px;color:#999}
 #yj-app .yj-nlab{position:absolute;top:-6px;font-size:11px;font-weight:700;line-height:1;color:#111;white-space:nowrap;pointer-events:none;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 2px #fff}
+#yj-app .yj-stage.pile{overflow:visible}
 #yj-app .yj-stage img.yj-pp{inset:auto;left:50%;top:50%;width:auto;height:auto;object-fit:fill;pointer-events:auto;cursor:grab;touch-action:none}
 #yj-app .yj-stage img.yj-pp.drag{cursor:grabbing}
 #yj-app .yj-count{z-index:999;position:absolute;left:12px;top:10px;font-size:12px;color:#555;background:rgba(255,255,255,.85);padding:2px 8px;border-radius:99px}
@@ -552,7 +553,7 @@ function render(){
 function setStage(){
  stage.querySelectorAll('img,.yj-empty,.yj-pp').forEach(function(n){n.remove()});img=null;
  ix.jump(0);iy.jump(0);ir.jump(0);iz.jump(1);
- var b=cur,c=$('yj-count');
+ var b=cur,c=$('yj-count');stage.classList.toggle('pile',b.photos.length>1);
  if(!b.photos.length){
   c.textContent='';
   var e=document.createElement('div');e.className='yj-empty';
@@ -574,7 +575,7 @@ function buildPile(b){
   var put=function(ex){el.style.transform='translate(-50%,-50%) translate('+p.x+'px,'+p.y+'px) rotate('+p.r+'deg)'+(ex||'')};
   put();el.onerror=function(){el.remove()};el.src=thumb(id,1400);
   el.addEventListener('pointerdown',function(e){e.preventDefault();el.setPointerCapture(e.pointerId);z++;el.style.zIndex=z;el.classList.add('drag');st={x:e.clientX,y:e.clientY,px:p.x,py:p.y};put(' scale(1.03)')});
-  el.addEventListener('pointermove',function(e){if(!st)return;var sc=sheet.getBoundingClientRect().width/sheet.offsetWidth||1;p.x=clamp(st.px+(e.clientX-st.x)/sc,-W/2+40,W/2-40);p.y=clamp(st.py+(e.clientY-st.y)/sc,-H/2+40,H/2-40);put(' scale(1.03)')});
+  el.addEventListener('pointermove',function(e){if(!st)return;var sc=sheet.getBoundingClientRect().width/sheet.offsetWidth||1;var rr=stage.getBoundingClientRect(),cx=rr.left+rr.width/2,cy=rr.top+rr.height/2;p.x=clamp(st.px+(e.clientX-st.x)/sc,(24-cx)/sc,(innerWidth-24-cx)/sc);p.y=clamp(st.py+(e.clientY-st.y)/sc,(24-cy)/sc,(innerHeight-24-cy)/sc);put(' scale(1.03)')});
   var end=function(){if(!st)return;st=null;el.classList.remove('drag');put()};
   el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);
   stage.insertBefore(el,cnt);

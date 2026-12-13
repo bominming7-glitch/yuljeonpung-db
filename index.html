@@ -53,7 +53,7 @@
 #yj-app .yj-stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;will-change:transform;user-select:none;-webkit-user-drag:none;pointer-events:none}
 #yj-app .yj-empty{position:absolute;inset:18px;border:1px dashed #999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#777;font-size:15px;text-align:center;padding:20px}
 #yj-app .yj-empty small{font-size:12px;color:#999}
-#yj-app .yj-no{position:absolute;left:auto;width:max-content;right:12px;top:10px;font-size:13px;font-weight:700;color:#111;background:rgba(255,255,255,.85);padding:2px 9px;border-radius:99px;pointer-events:none;z-index:2}
+#yj-app .yj-nlab{position:absolute;top:-6px;font-size:11px;font-weight:700;line-height:1;color:#111;white-space:nowrap;pointer-events:none;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 2px #fff}
 #yj-app .yj-count{position:absolute;left:12px;top:10px;font-size:12px;color:#555;background:rgba(255,255,255,.85);padding:2px 8px;border-radius:99px}
 #yj-app .yj-thumbs{display:flex;gap:6px;padding:8px;border-top:1px solid var(--ink);overflow-x:auto;min-height:0}
 #yj-app .yj-thumbs:empty{display:none}
@@ -104,7 +104,7 @@
  <div class="yj-sheet" id="yj-sheet">
   <button class="yj-x" id="yj-close" aria-label="닫기">×</button>
   <div class="yj-left">
-   <div class="yj-stage" id="yj-stage"><div class="yj-count" id="yj-count"></div><div class="yj-no" id="yj-no"></div></div>
+   <div class="yj-stage" id="yj-stage"><div class="yj-count" id="yj-count"></div></div>
    <div class="yj-thumbs" id="yj-thumbs"></div>
   </div>
   <div class="yj-info" id="yj-info"></div>
@@ -328,7 +328,7 @@ function buildNode(b){
    html+='<span class="yj-ph" style="background-image:url('+thumb(b.photos[i],i?360:520)+');transform:translate('+ox.toFixed(1)+'px,'+oy.toFixed(1)+'px) rotate('+rot.toFixed(1)+'deg)"></span>';
   }
  }else html='<span class="yj-ph none" style="transform:rotate('+((seeded(b.no*7)-.5)*10).toFixed(1)+'deg)">입면<br>없음</span>';
- pop.innerHTML=html;el.appendChild(pop);
+ pop.innerHTML=html;var lb=document.createElement('span');lb.className='yj-nlab';lb.textContent=b.no;lb.style.left='calc(100% + '+((b.photos.length?(Math.min(3,b.photos.length)-1)*pw*.14:0)+4).toFixed(1)+'px)';pop.appendChild(lb);el.appendChild(pop);
  b.el=el;b.pop=pop;
  b.sx=new Spring(0,70,11);b.sy=new Spring(0,70,11);
  b.ps=new Spring(1,260,12);b.pr=new Spring(0,240,10);
@@ -549,7 +549,7 @@ function render(){
 function setStage(){
  stage.querySelectorAll('img,.yj-empty').forEach(function(n){n.remove()});img=null;
  ix.jump(0);iy.jump(0);ir.jump(0);iz.jump(1);
- var b=cur,c=$('yj-count');$('yj-no').textContent='#'+b.no;
+ var b=cur,c=$('yj-count');
  if(!b.photos.length){
   c.textContent='';
   var e=document.createElement('div');e.className='yj-empty';

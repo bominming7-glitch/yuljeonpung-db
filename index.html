@@ -260,7 +260,7 @@ async function geocodeAll(onEach){
   if(hit){b.lat=hit[0];b.lng=hit[1];b.located=true}else missing.push(b.no);
   onEach();
  }
- if(missing.length)note('geo','도로명으로 위치를 찾지 못한 건물: #'+missing.join(', #')+' (위치 미확인 줄에 있습니다. 도로명을 확인하거나 좌표를 직접 지정할 수 있습니다)');
+ if(missing.length)note('geo','도로명으로 위치를 찾지 못한 건물: '+missing.join(', ')+' (위치 미확인 줄에 있습니다. 도로명을 확인하거나 좌표를 직접 지정할 수 있습니다)');
 }
 
 /* ================= 도로 선(OpenStreetMap) ================= */
@@ -293,7 +293,7 @@ function proj(lat,lng){return[(lng-W0)*COS*P,(N0-lat)*P]}
 
 /* ================= 지도 DOM ================= */
 var vp=$('yj-viewport'),world=$('yj-world'),svg=$('yj-svg'),nodesEl=$('yj-nodes');
-var vx=new Spring(0,110,21),vy=new Spring(0,110,21),vs=new Spring(1,130,23);
+var vx=new Spring(0,130,23),vy=new Spring(0,130,23),vs=new Spring(1,130,23);
 /* 배경 지도(벡터, 캔버스로 매 프레임 다시 그려서 확대해도 선이 깨지지 않음) */
 var bgc=$('yj-bgc'),bgx=bgc.getContext('2d'),bgP=null;
 function drawBg(){
@@ -531,13 +531,13 @@ function render(){
  var f=function(n){return Math.max(0,Math.min(1,b.score-n))*100};
  var dots='';if(b.score!=null)for(var i=0;i<3;i++)dots+='<span class="yj-dot" style="--f:'+f(i)+'%"></span>';
  $('yj-info').innerHTML=
-  '<div class="yj-chips"><span class="yj-tag">#'+b.no+'</span>'+(b.team?'<span class="yj-tag">'+esc(b.team)+'</span>':'')+(b.area?'<span class="yj-tag">'+esc(b.area)+'영역</span>':'')+'</div>'+
+  '<div class="yj-chips"><span class="yj-tag">'+b.no+'</span>'+(b.team?'<span class="yj-tag">'+esc(b.team)+'</span>':'')+(b.area?'<span class="yj-tag">'+esc(b.area)+'영역</span>':'')+'</div>'+
   '<h2>'+esc(b.road)+'</h2>'+
   '<p class="yj-label">다른 건물과 같은 정도</p>'+
   '<div class="yj-score">'+(b.score!=null?dots+'<b>'+b.score+' / 3</b>':'<span style="color:#aaa;font-size:13px">점수 없음</span>')+'</div>'+
   '<p class="yj-label">기록</p>'+
   '<p class="yj-rec'+(b.rec?'':' none')+'">'+(b.rec?esc(b.rec):'아직 기록이 없습니다')+'</p>'+
-  (b.links.length?'<p class="yj-label">연관 건물</p><div class="yj-rel">'+b.links.map(function(n){return'<button data-no="'+n+'">#'+n+' '+esc(byNo[n].road)+'</button>'}).join('')+'</div>':'');
+  (b.links.length?'<p class="yj-label">연관 건물</p><div class="yj-rel">'+b.links.map(function(n){return'<button data-no="'+n+'">'+n+' '+esc(byNo[n].road)+'</button>'}).join('')+'</div>':'');
  $('yj-info').querySelectorAll('.yj-rel button').forEach(function(x){x.onclick=function(){show(byNo[+x.dataset.no])}});
  var th=$('yj-thumbs');th.innerHTML='';
  if(b.photos.length>1)b.photos.forEach(function(id,i){
@@ -556,7 +556,7 @@ function setStage(){
   e.innerHTML='입면 사진 없음<small>팀 폴더의 \'입면 사진\'에 <b>'+b.no+'.jpg</b> 로 올리면 여기에 표시됩니다</small>';stage.appendChild(e);return;
  }
  c.textContent=(idx+1)+' / '+b.photos.length;
- img=document.createElement('img');img.draggable=false;img.alt='#'+b.no+' 입면';img.src=thumb(b.photos[idx],2000);
+ img=document.createElement('img');img.draggable=false;img.alt=b.no+' 입면';img.src=thumb(b.photos[idx],2000);
  img.onerror=function(){if(img===this){this.remove();var e=document.createElement('div');e.className='yj-empty';e.innerHTML='사진을 불러오지 못했습니다<small>입면 사진 폴더가 \'링크가 있는 모든 사용자\'로 공개되어 있는지 확인해 주세요</small>';stage.appendChild(e)}};
  stage.insertBefore(img,c);
  $('yj-thumbs').querySelectorAll('button').forEach(function(t,i){t.classList.toggle('on',i===idx)});

@@ -59,6 +59,7 @@
 #yj-app .yj-stage img.yj-pp{inset:auto;left:50%;top:50%;width:auto;height:auto;object-fit:fill;pointer-events:auto;cursor:grab;touch-action:none}
 #yj-app .yj-stage img.yj-pp.drag{cursor:grabbing}
 #yj-app .yj-count{z-index:999;position:absolute;left:12px;top:10px;font-size:12px;color:#555;background:rgba(255,255,255,.85);padding:2px 8px;border-radius:99px}
+#yj-app .yj-count:empty{display:none}
 #yj-app .yj-thumbs{display:flex;gap:6px;padding:8px;overflow-x:auto;min-height:0}
 #yj-app .yj-thumbs:empty{display:none}
 #yj-app .yj-thumbs button{flex:0 0 auto;width:64px;height:48px;background:#eee center/cover;border:0;opacity:.6;transition:opacity .2s}
@@ -559,7 +560,7 @@ function setStage(){
   var e=document.createElement('div');e.className='yj-empty';
   e.innerHTML='입면 사진 없음<small>팀 폴더의 \'입면 사진\'에 <b>'+b.no+'.jpg</b> 로 올리면 여기에 표시됩니다</small>';stage.appendChild(e);return;
  }
- if(b.photos.length>1){buildPile(b);c.textContent='사진 '+b.photos.length+'장 · 끌어서 뒤적여 보세요';return}
+ if(b.photos.length>1){buildPile(b);c.textContent='';return}
  c.textContent=(idx+1)+' / '+b.photos.length;
  img=document.createElement('img');img.draggable=false;img.alt=b.no+' 입면';img.src=thumb(b.photos[idx],2000);
  img.onerror=function(){if(img===this){this.remove();var e=document.createElement('div');e.className='yj-empty';e.innerHTML='사진을 불러오지 못했습니다<small>입면 사진 폴더가 \'링크가 있는 모든 사용자\'로 공개되어 있는지 확인해 주세요</small>';stage.appendChild(e)}};

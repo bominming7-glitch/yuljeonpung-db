@@ -183,17 +183,26 @@ function loadSheet(){
   setTimeout(function(){if(!done){window.google=prev;rej(new Error('timeout'))}},12000);
  });
 }
+var SAME=[[8,19]];
+function sameKey(n){for(var i=0;i<SAME.length;i++)if(SAME[i].indexOf(n)>=0)return Math.min.apply(null,SAME[i]);return n}
 function mergeSame(a){
- var map={},out=[];
+ var map={},out=[],nr=function(t){return String(t).replace(/\s+/g,'')};
  a.forEach(function(b){
-  var k=b.no,p=map[k];
-  if(!p){b.roads=[b.road];map[k]=b;out.push(b);return}
-  if(p.roads.indexOf(b.road)<0)p.roads.push(b.road);
+  var k=sameKey(b.no),p=map[k];
+  if(!p){b.roads=[b.road];b.nos=[b.no];b.recs=b.rec?[[b.no,b.rec]]:[];map[k]=b;out.push(b);return}
+  if(!p.roads.some(function(r){return nr(r)===nr(b.road)}))p.roads.push(b.road);
+  if(p.nos.indexOf(b.no)<0)p.nos.push(b.no);
   if(b.team&&(', '+p.team+', ').indexOf(', '+b.team+', ')<0)p.team=p.team?p.team+', '+b.team:b.team;
-  if(b.rec&&(' / '+p.rec+' / ').indexOf(' / '+b.rec+' / ')<0)p.rec=p.rec?p.rec+' / '+b.rec:b.rec;
-  if(b.score!=null){p._sc=(p._sc||[]);if(!p._sc.length&&p.score!=null)p._sc.push(p.score);p._sc.push(b.score);p.score=p._sc.reduce(function(x,y){return x+y},0)/p._sc.length}
+  if(b.rec){var e=p.recs.filter(function(x){return x[0]===b.no})[0];if(!e)p.recs.push([b.no,b.rec]);else if((' / '+e[1]+' / ').indexOf(' / '+b.rec+' / ')<0)e[1]+=' / '+b.rec}
+  if(b.score!=null&&(p.score==null||b.score>p.score))p.score=b.score;
   if(!p.area&&b.area)p.area=b.area;
   if(b.relCol)p.relCol=p.relCol?p.relCol+', '+b.relCol:b.relCol;
+ });
+ out.forEach(function(p){
+  p.nos.sort(function(x,y){return x-y});p.no=sameKey(p.nos[0]);
+  p.recs.sort(function(x,y){return x[0]-y[0]});
+  p.rec=p.nos.length>1?p.recs.map(function(x){return x[0]+') '+x[1]}).join('\n'):p.recs.map(function(x){return x[1]}).join(' / ');
+  delete p.recs;
  });
  return out;
 }
@@ -347,7 +356,7 @@ function buildNode(b){
    html+='<span class="yj-ph" style="background-image:url('+thumb(b.photos[i],i?360:520)+');transform:translate('+ox.toFixed(1)+'px,'+oy.toFixed(1)+'px) rotate('+rot.toFixed(1)+'deg)"></span>';
   }
  }else html='<span class="yj-ph none" style="transform:rotate('+((seeded(b.no*7)-.5)*10).toFixed(1)+'deg)">입면<br>없음</span>';
- pop.innerHTML=html;var lb=document.createElement('span');lb.className='yj-nlab';lb.textContent=b.no;lb.style.left='calc(100% + '+((b.photos.length?(Math.min(3,b.photos.length)-1)*pw*.14:0)+4).toFixed(1)+'px)';pop.appendChild(lb);el.appendChild(pop);
+ pop.innerHTML=html;var lb=document.createElement('span');lb.className='yj-nlab';lb.textContent=(b.nos&&b.nos.length>1?b.nos.join(', '):b.no);lb.style.left='calc(100% + '+((b.photos.length?(Math.min(3,b.photos.length)-1)*pw*.14:0)+4).toFixed(1)+'px)';pop.appendChild(lb);el.appendChild(pop);
  b.el=el;b.pop=pop;
  b.sx=new Spring(0,70,11);b.sy=new Spring(0,70,11);
  b.ps=new Spring(1,260,12);b.pr=new Spring(0,240,10);
@@ -424,7 +433,7 @@ function buildLinks(){
   (b.rec.match(/(\d{1,3})\s*번/g)||[]).forEach(function(m){nums[parseInt(m,10)]=1});
   (b.relCol.match(/\d+/g)||[]).forEach(function(m){nums[+m]=1});
   Object.keys(nums).forEach(function(k){
-   k=+k;if(k===b.no||!byNo[k])return;
+   k=+k;if(!byNo[k]||byNo[k]===b)return;k=byNo[k].no;
    var id=Math.min(k,b.no)+'-'+Math.max(k,b.no);if(seen[id])return;seen[id]=1;
    var o=byNo[k],ln=document.createElementNS('http://www.w3.org/2000/svg','line');
    ln.setAttribute('stroke','#c8372d');ln.setAttribute('stroke-width','1');ln.setAttribute('vector-effect','non-scaling-stroke');ln.setAttribute('opacity','.85');
@@ -551,11 +560,11 @@ function render(){
  var dots='';if(b.score!=null)for(var i=0;i<3;i++)dots+='<span class="yj-dot" style="--f:'+f(i)+'%"></span>';
  $('yj-info').innerHTML=
   '<h2>'+(b.roads&&b.roads.length>1?b.roads.map(esc).join('<br>'):esc(b.road))+'</h2>'+
-  '<div class="yj-chips"><span class="yj-tag">건물 번호 : '+b.no+'</span>'+(b.team?'<span class="yj-tag">기록 : '+esc(b.team)+'</span>':'')+(b.area?'<span class="yj-tag">영역 : '+esc(b.area)+'</span>':'')+'</div>'+
+  '<div class="yj-chips"><span class="yj-tag">건물 번호 : '+(b.nos&&b.nos.length>1?b.nos.join(', '):b.no)+'</span>'+(b.team?'<span class="yj-tag">기록 : '+esc(b.team)+'</span>':'')+(b.area?'<span class="yj-tag">영역 : '+esc(b.area)+'</span>':'')+'</div>'+
   '<p class="yj-label">다른 건물과 같은 정도</p>'+
   '<div class="yj-score">'+(b.score!=null?dots+'<b>'+b.score+' / 3</b>':'<span style="color:#aaa;font-size:13px">점수 없음</span>')+'</div>'+
   '<p class="yj-label">기록</p>'+
-  '<p class="yj-rec'+(b.rec?'':' none')+'">'+(b.rec?esc(b.rec):'아직 기록이 없습니다')+'</p>'+
+  '<p class="yj-rec'+(b.rec?'':' none')+'">'+(b.rec?esc(b.rec).replace(/\n/g,'<br>'):'아직 기록이 없습니다')+'</p>'+
   (b.links.length?'<p class="yj-label">연관 건물</p><div class="yj-rel">'+b.links.map(function(n){return'<button data-no="'+n+'">'+n+' '+esc(byNo[n].road)+'</button>'}).join('')+'</div>':'');
  $('yj-info').querySelectorAll('.yj-rel button').forEach(function(x){x.onclick=function(){show(byNo[+x.dataset.no])}});
  var th=$('yj-thumbs');th.innerHTML='';
@@ -655,9 +664,9 @@ document.addEventListener('keydown',function(e){
   $('yj-sub').textContent='시트를 불러오지 못했습니다';
   note('sheet','시트를 읽지 못했습니다. 구글 시트가 \'링크가 있는 모든 사용자 – 뷰어\'로 공유되어 있는지 확인해 주세요.');return;
  }
- B=table;B.forEach(function(b){byNo[b.no]=b});
+ B=table;B.forEach(function(b){(b.nos||[b.no]).forEach(function(n){byNo[n]=b})});
  var photos=await loadPhotos();
- B.forEach(function(b){b.photos=photos[b.no]||[]});
+ B.forEach(function(b){b.photos=(b.nos||[b.no]).reduce(function(x,n){return x.concat(photos[n]||[])},[])});
  B.forEach(buildNode);buildLinks();buildFilters();updateSub();
  layout();fit(null,true);
  try{await loadBg()}catch(err){}

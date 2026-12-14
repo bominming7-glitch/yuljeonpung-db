@@ -324,28 +324,6 @@ var vp=$('yj-viewport'),world=$('yj-world'),svg=$('yj-svg'),nodesEl=$('yj-nodes'
 var vx=new Spring(0,130,23),vy=new Spring(0,130,23),vs=new Spring(1,130,23);
 /* 배경 지도(벡터, 캔버스로 매 프레임 다시 그려서 확대해도 선이 깨지지 않음) */
 var bgc=$('yj-bgc'),bgx=bgc.getContext('2d'),bgP=null;
-var bgTex=null,bgOC=null,bgT=0;
-function bgTexLoad(j){
- if(!j.tg||!j.tb||!j.tm)return;
- var t={g:new Path2D(j.tg),b:new Path2D(j.tb),m:j.tm,gi:null,bi:null},n=0;
- var done=function(){if(++n===2){bgTex=t;bgOC=null;drawBg()}};
- [['gi','yuljeonpung-tex-gray.jpg?v=1'],['bi','yuljeonpung-tex-beige.jpg?v=1']].forEach(function(a){
-  var im=new Image();im.onload=function(){t[a[0]]=im;done()};im.src=a[1]});
-}
-function bgTexPaint(x){
- var m=bgTex.m;
- [[bgTex.gi,bgTex.g],[bgTex.bi,bgTex.b]].forEach(function(q){
-  x.save();x.clip(q[1],'evenodd');x.transform(m[0],m[1],m[2],m[3],m[4],m[5]);x.drawImage(q[0],0,0);x.restore();
- });
-}
-function bgTexCache(){
- var m=bgTex.m,w=bgTex.gi.naturalWidth,h=bgTex.gi.naturalHeight,c=document.createElement('canvas');c.width=w;c.height=h;
- var x=c.getContext('2d'),det=m[0]*m[3]-m[1]*m[2],ia=m[3]/det,ib=-m[1]/det,ic=-m[2]/det,id=m[0]/det,ie=(m[2]*m[5]-m[3]*m[4])/det,iff=(m[1]*m[4]-m[0]*m[5])/det;
- [[bgTex.gi,bgTex.g],[bgTex.bi,bgTex.b]].forEach(function(q){
-  x.save();x.setTransform(ia,ib,ic,id,ie,iff);x.clip(q[1],'evenodd');x.setTransform(1,0,0,1,0,0);x.drawImage(q[0],0,0);x.restore();
- });
- bgOC=c;
-}
 var bgR=null;
 function bgRLoad(){
  fetch('bg/meta.json?v=1').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(m){
@@ -376,30 +354,14 @@ function bgRPaint(x,k){
  }
  x.restore();
 }
-function drawBg(crisp){
- if(!bgP)return;
+function drawBg(){
  var r=vp.getBoundingClientRect(),dpr=window.devicePixelRatio||1,w=Math.max(1,Math.round(r.width*dpr)),h=Math.max(1,Math.round(r.height*dpr));
  if(bgc.width!==w||bgc.height!==h){bgc.width=w;bgc.height=h}
  bgx.setTransform(1,0,0,1,0,0);bgx.clearRect(0,0,w,h);
- var k=vs.v*dpr*.1;bgx.setTransform(k,0,0,k,vx.v*dpr,vy.v*dpr);
- if(bgR){bgRPaint(bgx,k);return}
- if(bgTex){
-  if(crisp===true)bgTexPaint(bgx);
-  else{
-   if(!bgOC)bgTexCache();
-   var m=bgTex.m;bgx.save();bgx.transform(m[0],m[1],m[2],m[3],m[4],m[5]);bgx.drawImage(bgOC,0,0);bgx.restore();
-   clearTimeout(bgT);bgT=setTimeout(function(){drawBg(true)},140);
-  }
- }
- if(bgTex)return;
- bgx.lineJoin='round';bgx.lineCap='round';
- bgx.strokeStyle='rgb(214,150,150)';bgx.lineWidth=.7*dpr/k;bgx.stroke(bgP.r);
- bgx.strokeStyle='rgb(70,48,48)';bgx.lineWidth=1*dpr/k;bgx.stroke(bgP.k);
+ if(!bgR)return;
+ var k=vs.v*dpr*.1;bgx.setTransform(k,0,0,k,vx.v*dpr,vy.v*dpr);bgRPaint(bgx,k);
 }
-async function loadBg(){
- var res=await fetch('yuljeonpung-bg.json?v=2');if(!res.ok)throw new Error('bg '+res.status);
- var j=await res.json();bgP={r:new Path2D(j.r),k:new Path2D(j.k)};drawBg();bgTexLoad(j);bgRLoad();
-}
+async function loadBg(){bgP=1;bgRLoad()}
 function applyView(){world.style.transform='translate3d('+vx.v+'px,'+vy.v+'px,0) scale('+vs.v+')';nodesEl.style.setProperty('--inv',1/vs.v);drawBg()}
 vx.fn=vy.fn=vs.fn=applyView;
 function seeded(n){var x=Math.sin(n*127.1)*43758.5453;return x-Math.floor(x)}

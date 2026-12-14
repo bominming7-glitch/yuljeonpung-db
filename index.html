@@ -360,6 +360,7 @@ function drawBg(crisp){
    clearTimeout(bgT);bgT=setTimeout(function(){drawBg(true)},140);
   }
  }
+ if(bgTex)return;
  bgx.lineJoin='round';bgx.lineCap='round';
  bgx.strokeStyle='rgb(214,150,150)';bgx.lineWidth=.7*dpr/k;bgx.stroke(bgP.r);
  bgx.strokeStyle='rgb(70,48,48)';bgx.lineWidth=1*dpr/k;bgx.stroke(bgP.k);

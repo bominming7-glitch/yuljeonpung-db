@@ -390,7 +390,8 @@ function drawBg(){
  var k=vs.v*dpr*.1;bgx.setTransform(k,0,0,k,vx.v*dpr,vy.v*dpr);bgRPaint(bgx,k);
 }
 async function loadBg(){bgP=1;bgRLoad()}
-function applyView(){world.style.transform='translate3d('+vx.v+'px,'+vy.v+'px,0) scale('+vs.v+')';nodesEl.style.setProperty('--inv',1/vs.v);drawBg()}
+var ZREF=0;
+function applyView(){world.style.transform='translate3d('+vx.v+'px,'+vy.v+'px,0) scale('+vs.v+')';nodesEl.style.setProperty('--inv',Math.min(1,vs.v/(ZREF||vs.v))/vs.v);drawBg()}
 vx.fn=vy.fn=vs.fn=applyView;
 function seeded(n){var x=Math.sin(n*127.1)*43758.5453;return x-Math.floor(x)}
 
@@ -453,6 +454,7 @@ function fit(list,instant){
  var s=clamp(Math.min((r.width-L-pad*2)/w,(r.height-T-pad*2)/h),.2,2.2);
  var cx=(bb.x0+bb.x1)/2,cy=(bb.y0+bb.y1)/2;
  var tx=L+(r.width-L)/2-cx*s,ty=T+(r.height-T)/2-cy*s;
+ if(list===B)ZREF=s;
  if(instant){vx.jump(tx);vy.jump(ty);vs.jump(s)}else{vx.to(tx);vy.to(ty);vs.to(s)}
 }
 

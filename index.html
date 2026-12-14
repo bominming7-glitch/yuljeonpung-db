@@ -40,6 +40,17 @@
 #yj-app .yj-intro .yj-intro-body p{margin:0 0 13px}
 #yj-app .yj-intro .ph{white-space:nowrap}
 #yj-app .yj-intro.shut .yj-intro-body{max-height:0;opacity:0;margin-top:0}
+#yj-app .yj-side{left:0;right:0;top:0;width:auto;padding:22px 28px 48px}
+#yj-app .yj-side::before{left:0;top:0;right:0;bottom:0;background:linear-gradient(180deg,rgba(255,255,255,.9) 0,rgba(255,255,255,.9) 66%,rgba(255,255,255,0) 100%);-webkit-mask-image:none;mask-image:none}
+#yj-app .yj-side>.yj-top{pointer-events:none}
+#yj-app .yj-top{display:grid;grid-template-columns:340px minmax(0,1.15fr) minmax(0,1fr);column-gap:40px;align-items:start}
+#yj-app .yj-head p{display:none}
+#yj-app .yj-filters{margin-top:12px;pointer-events:auto}
+#yj-app .yj-row{flex-wrap:wrap}
+#yj-app .yj-intro{display:contents}
+#yj-app .yj-intro h2{display:none}
+#yj-app .yj-intro .yj-intro-body{display:contents}
+#yj-app .yj-intro .yj-intro-body p{margin:0;padding-top:5px;font-size:12.5px;line-height:1.85;color:#333;word-break:keep-all}
 #yj-app .yj-zoom{position:absolute;right:28px;bottom:28px;z-index:5;display:flex;flex-direction:column;gap:6px}
 #yj-app .yj-zoom button{width:36px;height:36px;border:1px solid var(--ink);border-radius:50%;background:#fff;font-size:18px;line-height:1}
 #yj-app #yj-notice{position:absolute;left:28px;bottom:24px;z-index:5;max-width:min(560px,70vw);font-size:12px;line-height:1.55;color:#555}
@@ -77,9 +88,13 @@
 #yj-app .yj-rel{display:flex;flex-wrap:wrap;gap:6px 16px}
 #yj-app .yj-rel button{border:0;color:var(--red);padding:0;font-size:13px}
 #yj-app .yj-x{position:absolute;right:-1px;top:-44px;width:34px;height:34px;border:0;border-radius:50%;background:#fff;font-size:18px;line-height:1;z-index:3}
+@media (max-width:900px){
+ #yj-app .yj-side{padding:16px 16px 36px}
+ #yj-app .yj-top{grid-template-columns:1fr;row-gap:10px}
+ #yj-app .yj-intro .yj-intro-body p{font-size:11.5px;line-height:1.75;padding-top:0}
+}
 @media (max-width:760px){
  #yj-app .yj-head h1{font-size:20px}
- #yj-app .yj-side{left:16px;top:14px;width:calc(100vw - 32px)}
  #yj-app .yj-modal{padding:52px 10px 10px}
  #yj-app .yj-sheet{flex-direction:column}
  #yj-app .yj-left{flex:0 0 52%;border-right:0}
@@ -89,16 +104,19 @@
 </style>
 
 <div class="yj-side">
+<div class="yj-top">
+<div class="yj-c1">
 <header class="yj-head"><h1>율전풍일까?! DB</h1><p id="yj-sub">불러오는 중…</p></header>
+<div class="yj-filters" id="yj-filters"></div>
+</div>
 <aside class="yj-intro" id="yj-intro">
  <h2 id="yj-intro-h" role="button" tabindex="0">율전풍을 아세요?<i>⌄</i></h2>
  <div class="yj-intro-body">
-  <p><span class="ph">율전동을 걷다 보면</span> <span class="ph">자취생들이 거주하는 빌라가</span> <span class="ph">유난히 많이 눈에 들어옵니다.</span><br><span class="ph">그런데 이 건물들을 가만히 보면</span> <span class="ph">서로 닮은 구석이 많습니다.</span></p>
-  <p><span class="ph">한두 채라면 우연이라 하겠지만,</span> <span class="ph">골목마다 이런 건물이 이어진다면</span> <span class="ph">하나의 경향으로 볼 수 있지 않을까요?</span></p>
-  <p><span class="ph">저희는 여기에서</span> <span class="ph">“율전동에서 반복되는 이 건물들을</span> <span class="ph">한 문장으로 정의할 수 있을까?”라는</span> <span class="ph">질문을 해봤습니다.</span><br><span class="ph">우리는 이 건물들이 가진 공통된 인상을</span> <span class="ph">임시로 율전풍이라 부르고,</span> <span class="ph">그 말이 실제로 무엇을 가리키는지</span> <span class="ph">직접 확인해 보려 합니다.</span></p>
+  <p>율전동을 걷다 보면 자취생들이 거주하는 빌라가 유난히 많이 눈에 들어옵니다.<br>그런데 이 건물들을 가만히 보면 서로 닮은 구석이 많습니다.<br>한두 채라면 우연이라 하겠지만, 골목마다 이런 건물이 이어진다면 하나의 경향으로 볼 수 있지 않을까요?</p>
+  <p>저희는 여기에서 “율전동에서 반복되는 이 건물들을 한 문장으로 정의할 수 있을까?”라는 질문을 해봤습니다. 해당 건물들이 가진 인상을 임시로 율전풍이라 부르고, 그 말이 실제로 무엇을 가리키는지 직접 확인해 보려 합니다.</p>
  </div>
 </aside>
-<div class="yj-filters" id="yj-filters"></div>
+</div>
 </div>
 <div id="yj-viewport"><canvas id="yj-bgc"></canvas><div id="yj-world"><svg id="yj-svg"></svg><div id="yj-nodes"></div></div></div>
 <div id="yj-notice"></div>
@@ -420,11 +438,11 @@ function bounds(list){
 }
 function fit(list,instant){
  list=list&&list.length?list:B;if(!list.length)return;
- var bb=bounds(list),r=vp.getBoundingClientRect(),pad=130,L=r.width>900?400:0;
+ var bb=bounds(list),r=vp.getBoundingClientRect(),pad=110,L=0,T=Math.round(((document.querySelector('#yj-app .yj-side')||{}).offsetHeight||0)*.8);
  var w=Math.max(bb.x1-bb.x0,200),h=Math.max(bb.y1-bb.y0,200);
- var s=clamp(Math.min((r.width-L-pad*2)/w,(r.height-pad*2)/h),.2,2.2);
+ var s=clamp(Math.min((r.width-L-pad*2)/w,(r.height-T-pad*2)/h),.2,2.2);
  var cx=(bb.x0+bb.x1)/2,cy=(bb.y0+bb.y1)/2;
- var tx=L+(r.width-L)/2-cx*s,ty=r.height/2-cy*s;
+ var tx=L+(r.width-L)/2-cx*s,ty=T+(r.height-T)/2-cy*s;
  if(instant){vx.jump(tx);vy.jump(ty);vs.jump(s)}else{vx.to(tx);vy.to(ty);vs.to(s)}
 }
 
@@ -525,11 +543,11 @@ function areaOf(b){var m=String(b.area||'').toUpperCase().match(/[A-G]/);return 
 function buildFilters(){
  var box=$('yj-filters');box.innerHTML='';
  var cnt={};B.forEach(function(b){var a=areaOf(b);if(a)cnt[a]=(cnt[a]||0)+1});
- [['A','B','C'],['D','E','F','G']].forEach(function(row){
+ [['A','B','C','D','E','F','G']].forEach(function(row){
   var r=document.createElement('div');r.className='yj-row';
   row.forEach(function(a){
    var n=cnt[a]||0,c=document.createElement('button');c.className='yj-chip'+(n?'':' zero')+(a===areaFilter?' on':'');
-   c.innerHTML=a+'구역<em>'+n+'채</em>';c.dataset.area=a;
+   c.innerHTML=a+'영역<em>'+n+'채</em>';c.dataset.area=a;
    c.onclick=function(){
     if(!n)return;
     areaFilter=(areaFilter===a)?null:a;
@@ -677,7 +695,7 @@ document.addEventListener('keydown',function(e){
 (function(){
  try{var lk=document.createElement('link');lk.rel='stylesheet';lk.href='https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;800&display=swap';document.head.appendChild(lk)}catch(e){}
  var box=$('yj-intro'),h=$('yj-intro-h');
- if(window.innerWidth<=760||window.innerHeight<760)box.classList.add('shut');
+ 
  var tg=function(){box.classList.toggle('shut')};
  h.addEventListener('click',tg);h.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();tg()}});
 })();

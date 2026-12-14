@@ -40,12 +40,15 @@
 #yj-app .yj-intro .yj-intro-body p{margin:0 0 13px}
 #yj-app .yj-intro .ph{white-space:nowrap}
 #yj-app .yj-intro.shut .yj-intro-body{max-height:0;opacity:0;margin-top:0}
-#yj-app .yj-side{left:0;right:0;top:0;width:auto;padding:22px 28px 48px}
-#yj-app .yj-side::before{left:0;top:0;right:0;bottom:0;background:linear-gradient(180deg,rgba(255,255,255,.9) 0,rgba(255,255,255,.9) 66%,rgba(255,255,255,0) 100%);-webkit-mask-image:none;mask-image:none}
+#yj-app .yj-side{left:0;right:0;top:0;width:auto;padding:20px 28px 22px;background:#EFECE7;text-shadow:none;pointer-events:auto}
+#yj-app .yj-side::before{display:none}
 #yj-app .yj-side>.yj-top{pointer-events:none}
-#yj-app .yj-top{display:grid;grid-template-columns:340px minmax(0,1.15fr) minmax(0,1fr);column-gap:40px;align-items:start}
+#yj-app .yj-top{display:grid;grid-template-columns:max-content 196px minmax(0,1.15fr) minmax(0,1fr);column-gap:30px;align-items:start}
 #yj-app .yj-head p{display:none}
-#yj-app .yj-filters{margin-top:12px;pointer-events:auto}
+#yj-app .yj-filters{margin-top:5px;gap:4px}
+#yj-app .yj-row{gap:4px}
+#yj-app .yj-chip{padding:3px 9px;font-size:10.5px}
+#yj-app .yj-chip em{font-size:9.5px;margin-left:4px}
 #yj-app .yj-row{flex-wrap:wrap}
 #yj-app .yj-intro{display:contents}
 #yj-app .yj-intro h2{display:none}
@@ -89,7 +92,7 @@
 #yj-app .yj-rel button{border:0;color:var(--red);padding:0;font-size:13px}
 #yj-app .yj-x{position:absolute;right:-1px;top:-44px;width:34px;height:34px;border:0;border-radius:50%;background:#fff;font-size:18px;line-height:1;z-index:3}
 @media (max-width:900px){
- #yj-app .yj-side{padding:16px 16px 36px}
+ #yj-app .yj-side{padding:16px 16px 16px}
  #yj-app .yj-top{grid-template-columns:1fr;row-gap:10px}
  #yj-app .yj-intro .yj-intro-body p{font-size:11.5px;line-height:1.75;padding-top:0}
 }
@@ -105,15 +108,13 @@
 
 <div class="yj-side">
 <div class="yj-top">
-<div class="yj-c1">
 <header class="yj-head"><h1>율전풍일까?! DB</h1><p id="yj-sub">불러오는 중…</p></header>
 <div class="yj-filters" id="yj-filters"></div>
-</div>
 <aside class="yj-intro" id="yj-intro">
  <h2 id="yj-intro-h" role="button" tabindex="0">율전풍을 아세요?<i>⌄</i></h2>
  <div class="yj-intro-body">
   <p>율전동을 걷다 보면 자취생들이 거주하는 빌라가 유난히 많이 눈에 들어옵니다.<br>그런데 이 건물들을 가만히 보면 서로 닮은 구석이 많습니다.<br>한두 채라면 우연이라 하겠지만, 골목마다 이런 건물이 이어진다면 하나의 경향으로 볼 수 있지 않을까요?</p>
-  <p>저희는 여기에서 “율전동에서 반복되는 이 건물들을 한 문장으로 정의할 수 있을까?”라는 질문을 해봤습니다. 해당 건물들이 가진 인상을 임시로 율전풍이라 부르고, 그 말이 실제로 무엇을 가리키는지 직접 확인해 보려 합니다.</p>
+  <p>저희는 여기에서 “율전동에서 반복되는 이 건물들을 한 문장으로 정의할 수 있을까?”라는 질문을 해봤습니다. 해당 건물들이 가진 인상을 임시로 율전풍이라 부르고, 그 말이 실제로 무엇을 가리키는지<br>직접 확인해 보려 합니다.</p>
  </div>
 </aside>
 </div>
@@ -438,7 +439,7 @@ function bounds(list){
 }
 function fit(list,instant){
  list=list&&list.length?list:B;if(!list.length)return;
- var bb=bounds(list),r=vp.getBoundingClientRect(),pad=110,L=0,T=Math.round(((document.querySelector('#yj-app .yj-side')||{}).offsetHeight||0)*.8);
+ var bb=bounds(list),r=vp.getBoundingClientRect(),pad=110,L=0,T=Math.round(((document.querySelector('#yj-app .yj-side')||{}).offsetHeight||0));
  var w=Math.max(bb.x1-bb.x0,200),h=Math.max(bb.y1-bb.y0,200);
  var s=clamp(Math.min((r.width-L-pad*2)/w,(r.height-T-pad*2)/h),.2,2.2);
  var cx=(bb.x0+bb.x1)/2,cy=(bb.y0+bb.y1)/2;

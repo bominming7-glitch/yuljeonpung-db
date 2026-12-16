@@ -1,4 +1,5 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" type="image/png" sizes="512x512" href="https://skkusoa.com/wp-content/uploads/2026/12/skkusoa-icon-512.png"><link rel="shortcut icon" href="https://skkusoa.com/wp-content/uploads/2026/12/skkusoa-icon-512.png"><link rel="apple-touch-icon" href="https://skkusoa.com/wp-content/uploads/2026/12/skkusoa-icon-512.png"><title>율전풍일까?! DB</title><style>html,body{margin:0;background:#fff}</style></head><body>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" type="image/png" sizes="512x512" href="https://skkusoa.com/wp-content/uploads/2026/12/skkusoa-icon-512.png"><link rel="shortcut icon" href="https://skkusoa.com/wp-content/uploads/2026/12/skkusoa-icon-512.png"><link rel="apple-touch-icon" href="https://skkusoa.com/wp-content/uploads/2026/12/skkusoa-icon-512.png"><title>율전풍일까?! DB</title><style>html,body{margin:0;background:#fff}</style><link rel="preconnect" href="https://lh3.googleusercontent.com" crossorigin><link rel="preconnect" href="https://drive.google.com">
+</head><body>
 <div id="yj-app">
 <style>
 #yj-app{--ink:#111;--gray:#8b8b8b;--line:#e4e4e4;--red:#c8372d;position:relative;width:100%;height:100vh;min-height:640px;background:#fff;color:var(--ink);overflow:hidden;font-family:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;-webkit-font-smoothing:antialiased;box-sizing:border-box}
@@ -418,7 +419,7 @@ function buildNode(b){
   var n=Math.min(3,b.photos.length);
   for(var i=n-1;i>=0;i--){
    var rot=(seeded(b.no*7+i)-.5)*(i?22:13),ox=i*(pw*.14),oy=-i*(ph*.12);
-   html+='<span class="yj-ph" style="background-image:url('+thumb(b.photos[i],i?360:520)+');transform:translate('+ox.toFixed(1)+'px,'+oy.toFixed(1)+'px) rotate('+rot.toFixed(1)+'deg)"></span>';
+   html+='<span class="yj-ph" style="background-image:url('+thumb(b.photos[i],i?200:280)+');transform:translate('+ox.toFixed(1)+'px,'+oy.toFixed(1)+'px) rotate('+rot.toFixed(1)+'deg)"></span>';
   }
  }else html='<span class="yj-ph none" style="transform:rotate('+((seeded(b.no*7)-.5)*10).toFixed(1)+'deg)">입면<br>없음</span>';
  pop.innerHTML=html;el.appendChild(pop);

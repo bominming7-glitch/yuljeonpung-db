@@ -383,7 +383,7 @@ function bgRPaint(x,k){
  var xs=[],ys=[];[[0,0],[cw,0],[0,ch],[cw,ch]].forEach(function(p){var q=inv.transformPoint(new DOMPoint(p[0],p[1]));xs.push(q.x);ys.push(q.y)});
  var i0=Math.max(0,Math.floor(Math.min.apply(null,xs)/C)),i1=Math.min(Math.ceil(R.w/C)-1,Math.floor(Math.max.apply(null,xs)/C));
  var j0=Math.max(0,Math.floor(Math.min.apply(null,ys)/C)),j1=Math.min(Math.ceil(R.h/C)-1,Math.floor(Math.max.apply(null,ys)/C));
- x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
+ x.imageSmoothingEnabled=true;x.imageSmoothingQuality='low';
  var qs=R.q.naturalWidth/R.w;
  for(var j=j0;j<=j1;j++)for(var i=i0;i<=i1;i++){
   if(!R.ok[i+'_'+j])continue;
@@ -395,7 +395,8 @@ function bgRPaint(x,k){
  }
  x.restore();
 }
-function drawBg(){
+var bgQ=0;function drawBg(){if(bgQ)return;bgQ=1;queueMicrotask(function(){bgQ=0;drawBgNow()})}
+function drawBgNow(){
  var r=vp.getBoundingClientRect(),dpr=window.devicePixelRatio||1,w=Math.max(1,Math.round(r.width*dpr)),h=Math.max(1,Math.round(r.height*dpr));
  if(bgc.width!==w||bgc.height!==h){bgc.width=w;bgc.height=h}
  bgx.setTransform(1,0,0,1,0,0);bgx.clearRect(0,0,w,h);
@@ -404,7 +405,7 @@ function drawBg(){
 }
 async function loadBg(){bgP=1;bgRLoad()}
 var ZREF=0;
-function applyView(){world.style.transform='translate3d('+vx.v+'px,'+vy.v+'px,0) scale('+vs.v+')';nodesEl.style.setProperty('--inv',Math.min(1,vs.v/(ZREF||vs.v))/vs.v);drawBg()}
+function applyView(){world.style.transform='translate3d('+vx.v+'px,'+vy.v+'px,0) scale('+vs.v+')';var iv=Math.min(1,vs.v/(ZREF||vs.v))/vs.v;if(iv!==applyView.iv){applyView.iv=iv;nodesEl.style.setProperty('--inv',iv)}drawBg()}
 vx.fn=vy.fn=vs.fn=applyView;
 function seeded(n){var x=Math.sin(n*127.1)*43758.5453;return x-Math.floor(x)}
 

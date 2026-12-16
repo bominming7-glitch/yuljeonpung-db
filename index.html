@@ -368,12 +368,12 @@ var bgc=$('yj-bgc'),bgx=bgc.getContext('2d'),bgP=null;
 var bgR=null;
 function bgRLoad(){
  fetch('bg/meta.json?v=1').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(m){
-  var q=new Image();q.onload=function(){bgR={m:m.m,w:m.w,h:m.h,c:m.cell,q:q,t:{},ok:{}};m.cells.forEach(function(a){bgR.ok[a[0]+'_'+a[1]]=1});drawBg()};q.src='bg/q.webp?v=1';
+  var q=new Image();q.onload=function(){var go=function(){bgR={m:m.m,w:m.w,h:m.h,c:m.cell,q:q,t:{},ok:{}};m.cells.forEach(function(a){bgR.ok[a[0]+'_'+a[1]]=1});drawBg()};q.decode?q.decode().then(go,go):go()};q.src='bg/q.webp?v=1';
  }).catch(function(){});
 }
 function bgRTile(l,i,j){
  var k=l+'_'+i+'_'+j,t=bgR.t[k];
- if(!t){t=bgR.t[k]=new Image();t.onload=function(){t.rd=1;drawBg()};t.src='bg/'+k+'.webp?v=1'}
+ if(!t){t=bgR.t[k]=new Image();t.onload=function(){var go=function(){t.rd=1;drawBg()};t.decode?t.decode().then(go,go):go()};t.src='bg/'+k+'.webp?v=1'}
  return t.rd?t:null;
 }
 function bgRPaint(x,k){
@@ -384,7 +384,7 @@ function bgRPaint(x,k){
  var i0=Math.max(0,Math.floor(Math.min.apply(null,xs)/C)),i1=Math.min(Math.ceil(R.w/C)-1,Math.floor(Math.max.apply(null,xs)/C));
  var j0=Math.max(0,Math.floor(Math.min.apply(null,ys)/C)),j1=Math.min(Math.ceil(R.h/C)-1,Math.floor(Math.max.apply(null,ys)/C));
  x.imageSmoothingEnabled=true;x.imageSmoothingQuality='low';
- var qs=R.q.naturalWidth/R.w;
+ var qs=R.q.naturalWidth/R.w; var LV=sp>.55?'f':sp>.27?'h':null; if(LV){for(var wj=Math.max(0,j0-1);wj<=Math.min(Math.ceil(R.h/C)-1,j1+1);wj++)for(var wi=Math.max(0,i0-1);wi<=Math.min(Math.ceil(R.w/C)-1,i1+1);wi++)if(R.ok[wi+'_'+wj])bgRTile(LV,wi,wj)}
  for(var j=j0;j<=j1;j++)for(var i=i0;i<=i1;i++){
   if(!R.ok[i+'_'+j])continue;
   var px=i*C,py=j*C,w=Math.min(C,R.w-px),h=Math.min(C,R.h-py),im=null,ov=Math.max(1,1.5/sp),dw=w+ov,dh=h+ov;

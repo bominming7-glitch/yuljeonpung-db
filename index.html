@@ -404,7 +404,7 @@ function drawBgNow(){
  var k=vs.v*dpr*.1;bgx.setTransform(k,0,0,k,vx.v*dpr,vy.v*dpr);bgRPaint(bgx,k);
 }
 async function loadBg(){bgP=1;bgRLoad()}
-var ZREF=0;
+var ZREF=0,UM=0,BOOTING=true;
 function applyView(){world.style.transform='translate3d('+vx.v+'px,'+vy.v+'px,0) scale('+vs.v+')';var iv=Math.min(1,vs.v/(ZREF||vs.v))/vs.v;if(iv!==applyView.iv){applyView.iv=iv;nodesEl.style.setProperty('--inv',iv)}drawBg()}
 vx.fn=vy.fn=vs.fn=applyView;
 function seeded(n){var x=Math.sin(n*127.1)*43758.5453;return x-Math.floor(x)}
@@ -446,7 +446,7 @@ function layout(first){
  var un=B.filter(function(b){return !b.located});
  un.forEach(function(b,i){b.x=minX+(i%12)*86;b.y=maxY+(loc.length?150:0)+Math.floor(i/12)*92});
  B.forEach(function(b){
-  if(b.placed){b.sx.to(b.x);b.sy.to(b.y)}
+  if(b.placed&&!BOOTING){b.sx.to(b.x);b.sy.to(b.y)}
   else{b.sx.jump(b.x);b.sy.jump(b.y);b.placed=true}
  });
  drawTrayLabel(un,loc.length);
@@ -535,7 +535,7 @@ vp.addEventListener('pointermove',function(e){
  }
  if(!drag)return;
  var dx=e.clientX-drag.x,dy=e.clientY-drag.y;
- if(!drag.moved&&Math.hypot(dx,dy)>6){drag.moved=true;vp.classList.add('drag')}
+ if(!drag.moved&&Math.hypot(dx,dy)>6){drag.moved=true;UM=1;vp.classList.add('drag')}
  if(drag.moved){
   vx.jump(drag.ox+dx);vy.jump(drag.oy+dy);
   drag.hist.push({t:performance.now(),x:e.clientX,y:e.clientY});if(drag.hist.length>6)drag.hist.shift();
@@ -559,7 +559,7 @@ function zoomAt(f,cx,cy){
  var ns=clamp(vs.t*f,.2,6),wx=(cx-vx.t)/vs.t,wy=(cy-vy.t)/vs.t;
  vx.to(cx-wx*ns);vy.to(cy-wy*ns);vs.to(ns);
 }
-vp.addEventListener('wheel',function(e){e.preventDefault();var r=vp.getBoundingClientRect();zoomAt(Math.exp(-e.deltaY*.0016),e.clientX-r.left,e.clientY-r.top)},{passive:false});
+vp.addEventListener('wheel',function(e){e.preventDefault();UM=1;var r=vp.getBoundingClientRect();zoomAt(Math.exp(-e.deltaY*.0016),e.clientX-r.left,e.clientY-r.top)},{passive:false});
 $('yj-zin').onclick=function(){var r=vp.getBoundingClientRect();zoomAt(1.5,r.width/2,r.height/2)};
 $('yj-zout').onclick=function(){var r=vp.getBoundingClientRect();zoomAt(1/1.5,r.width/2,r.height/2)};
 
@@ -740,10 +740,10 @@ document.addEventListener('keydown',function(e){
  layout();fit(null,true);
  try{await loadBg()}catch(err){}
  var rendered=0;
- await geocodeAll(function(){layout();updateSub();fit(null)});
+ await geocodeAll(function(){layout();updateSub();if(!UM)fit(null,true)});BOOTING=false;
  var loc=B.filter(function(b){return b.located});
  if(loc.length){
-  fit(null);
+  if(!UM)fit(null,true);
   var pad=.0012,b0=D.bbox;
   var s=Math.min(b0[0],Math.min.apply(null,loc.map(function(b){return b.lat}))-pad),w=Math.min(b0[1],Math.min.apply(null,loc.map(function(b){return b.lng}))-pad),
       n=Math.max(b0[2],Math.max.apply(null,loc.map(function(b){return b.lat}))+pad),e=Math.max(b0[3],Math.max.apply(null,loc.map(function(b){return b.lng}))+pad);

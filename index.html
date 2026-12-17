@@ -406,16 +406,15 @@ function buildNode(b){
  var el=document.createElement('button');el.className='yj-node';el.dataset.no=b.no;el.title=b.road;
  var pop=document.createElement('span');pop.className='yj-pop';
  var html='';
- var base=44+Math.round(seeded(b.no*3.7)*58),asp=.78+seeded(b.no*5.3)*.62,pw,ph;
- pw=Math.round(base*(asp>1?asp:1));ph=Math.round(base*(asp>1?1:1/asp));
+ var sc=Math.max(0,Math.min(3,Math.round(b.score==null?0:b.score))),ph=[62,86,110,134][sc],pw=Math.round(ph*.78);
  pop.style.width=pw+'px';pop.style.height=ph+'px';pop.style.left=(-pw/2)+'px';pop.style.top=(-ph/2)+'px';
  if(b.photos.length){
   var n=Math.min(3,b.photos.length);
   for(var i=n-1;i>=0;i--){
-   var rot=(seeded(b.no*7+i)-.5)*(i?22:13),ox=i*(pw*.14),oy=-i*(ph*.12);
+   var rot=0,ox=i*(pw*.14),oy=-i*(ph*.12);
    html+='<span class="yj-ph" style="background-image:url('+thumb(b.photos[i],i?200:280)+');transform:translate('+ox.toFixed(1)+'px,'+oy.toFixed(1)+'px) rotate('+rot.toFixed(1)+'deg)"></span>';
   }
- }else html='<span class="yj-ph none" style="transform:rotate('+((seeded(b.no*7)-.5)*10).toFixed(1)+'deg)">입면<br>없음</span>';
+ }else html='<span class="yj-ph none" style="transform:rotate('+0+'deg)">입면<br>없음</span>';
  pop.innerHTML=html;el.appendChild(pop);
  b.el=el;b.pop=pop;
  b.sx=new Spring(0,70,11);b.sy=new Spring(0,70,11);
@@ -656,7 +655,7 @@ function buildPile(b){
  b.photos.forEach(function(id,i){
   var el=document.createElement('img');el.className='yj-pp';el.draggable=false;el.alt=b.no+' 입면 '+(i+1);
   el.style.height=h+'px';el.style.maxWidth=Math.round(W*.92)+'px';el.style.zIndex=1+i;
-  var p={x:(i-(n-1)/2)*W*.13+(seeded(b.no*11+i)-.5)*W*.04,y:(seeded(b.no*13+i)-.5)*H*.1+(i%2?H*.04:-H*.04),r:(seeded(b.no*7+i)-.5)*12},st=null;
+  var p={x:(i-(n-1)/2)*W*.13+(seeded(b.no*11+i)-.5)*W*.04,y:(seeded(b.no*13+i)-.5)*H*.1+(i%2?H*.04:-H*.04),r:0},st=null;
   var put=function(ex){el.style.transform='translate(-50%,-50%) translate('+p.x+'px,'+p.y+'px) rotate('+p.r+'deg)'+(ex||'')};
   put();el.onerror=function(){el.remove()};el.src=thumb(id,1400);
   el.addEventListener('pointerdown',function(e){e.preventDefault();el.setPointerCapture(e.pointerId);z++;el.style.zIndex=z;el.classList.add('drag');st={x:e.clientX,y:e.clientY,px:p.x,py:p.y};put(' scale(1.03)')});

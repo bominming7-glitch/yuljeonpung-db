@@ -406,7 +406,7 @@ function buildNode(b){
  var el=document.createElement('button');el.className='yj-node';el.dataset.no=b.no;el.title=b.road;
  var pop=document.createElement('span');pop.className='yj-pop';
  var html='';
- var sc=Math.max(0,Math.min(3,Math.round(b.score==null?0:b.score))),ph=[62,86,110,134][sc],pw=Math.round(ph*.78);
+ var sc=Math.max(0,Math.min(3,Math.round(b.score==null?0:b.score))),ph=[40,66,100,140][sc],pw=Math.round(ph*.78);
  pop.style.width=pw+'px';pop.style.height=ph+'px';pop.style.left=(-pw/2)+'px';pop.style.top=(-ph/2)+'px';
  if(b.photos.length){
   var n=Math.min(3,b.photos.length);

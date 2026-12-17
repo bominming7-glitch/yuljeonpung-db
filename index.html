@@ -380,7 +380,7 @@ function bgShow(c){var sp=bgR.sp,top='q';if(sp>.55&&c.L.f&&c.L.f.rd)top='f';else
 function bgRLoad(){
  fetch('bg/meta.json?v=1').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(m){
   var W=document.createElement('div');W.id='yj-bgw';
-  W.style.cssText='position:absolute;left:0;top:0;width:'+m.w+'px;height:'+m.h+'px;transform-origin:0 0;pointer-events:none;opacity:.4;transform:matrix('+m.m.map(function(x){return x*.1}).join(',')+')';
+  W.style.cssText='position:absolute;left:0;top:0;width:'+m.w+'px;height:'+m.h+'px;transform-origin:0 0;pointer-events:none;opacity:.2;transform:matrix('+m.m.map(function(x){return x*.1}).join(',')+')';
   world.insertBefore(W,world.firstChild);
   bgR={m:m.m,w:m.w,h:m.h,c:m.cell,W:W,sp:0,list:[]};
   m.cells.forEach(function(a){bgR.list.push(bgCell(a[0],a[1]))});
